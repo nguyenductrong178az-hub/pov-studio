@@ -17,6 +17,7 @@ import { DURATION_S } from "./scenes/klassenzimmer/timeline";
 import { Mile14OfficeRaw, OFFICE_DURATION_S } from "./scenes/mile14/Office";
 import { Mile14DriveRaw, DRIVE_DURATION_S, DRIVE2_DURATION_S } from "./scenes/mile14/Drive";
 import { Mile14LotRaw, LOT_DURATION_S, C08C_DURATION_S, ARRIVE_DURATION_S, C15L_DURATION_S, C17_T, C20_T, C21_END, C22_T, NB, C26_T, PH, C29_T, MU, C36_T, TA, C41_T, RA } from "./scenes/mile14/Lot";
+import { ScarecrowStopRaw, STOP_DURATION_S } from "./scenes/scarecrow/Stop";
 import { CarTest } from "./scenes/mile14/CarTest";
 import { Mile14Raw, WALK_DURATION_S as M14_WALK, DURATION_S as M14_DUR, TALK_DURATION_S as M14_TALK, CABIN_DURATION_S as M14_CABIN } from "./scenes/mile14/Scene";
 
@@ -70,6 +71,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Mile14-C08b-Raw" component={Mile14LotRaw} durationInFrames={Math.ceil(LOT_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Mile14-C08c-Raw" component={Mile14LotRaw} defaultProps={{ c08c: true }} durationInFrames={Math.ceil(C08C_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Mile14-C14b-Raw" component={Mile14LotRaw} defaultProps={{ arr: 0 }} durationInFrames={Math.round(ARRIVE_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Scarecrow-P1-Raw" component={ScarecrowStopRaw} durationInFrames={Math.round(STOP_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Scarecrow-P1-Probe" component={ScarecrowStopRaw} defaultProps={{ probe: [1.0, 4.8, 8.2, 11.9, 13.5] }} durationInFrames={20} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Mile14-C14b-Probe" component={Mile14LotRaw} defaultProps={{ arr: 0, probe: [0, 3] }} durationInFrames={120} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Mile14-C15-Raw" component={Mile14LotRaw} defaultProps={{ arr: ARRIVE_DURATION_S }} durationInFrames={Math.round(C15L_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     {/* C17–C19 và C20–C21 trong cùng thế giới arrive với C15 (nối liền, có xe tôi đỗ phía sau) */}

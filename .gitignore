@@ -12,3 +12,6 @@ public/mile14/*
 !public/mile14/anim/
 public/mile14/anim/*
 !public/mile14/anim/*.json
+
+# mô hình Ghost Scarecrow (bản sao ở /mnt/project-files/ghost-scarecrow/mo-hinh)
+public/scarecrow/*

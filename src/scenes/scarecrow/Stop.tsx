@@ -1,0 +1,585 @@
+// Ghost Scarecrow · Tập 1 „The Last Bus" · Phần 1 (G01–G04, 0–14 s): lỡ chuyến xe buýt cuối, trạm Route 47, Oregon, 11:41 PM.
+// Một cú máy liền: chạy theo đèn hậu xe buýt → dừng cạnh nhà chờ → quay trái nhìn quanh → dò bảng giờ → rút điện thoại gọi bố.
+// Bù nhìn (scarecrow.glb, có xương) đứng sẵn ở bìa rừng bên kia cánh đồng, không cử động trong phần này.
+// Sơ đồ: locations/scarecrow-tram-xe/plan.json. Toạ độ cảnh: wx = x, wz = -y (plan), wy = cao. Yaw plan 0° = Bắc → yaw three = -yaw plan.
+// Luật vật rắn: mọi vật đặc (transparent false, opacity 1, depthWrite true), panel mỏng DoubleSide, kính là mesh riêng.
+import { ThreeCanvas } from "@remotion/three";
+import { useThree } from "@react-three/fiber";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
+import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
+import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
+import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { RAW_HFOV, canvasTex, loadTreeBin } from "../mile14/Scene";
+import { buildRemyRig, type RemyRig } from "../mile14/Drive";
+import { solveArm, grip, wpos, type Arm } from "../mile14/Office";
+
+type V3 = [number, number, number];
+export const STOP_FPS = 30;
+export const STOP_DURATION_S = 14.0;
+const deg = (d: number) => (d * Math.PI) / 180;
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const smooth = (t: number, a: number, b: number) => { const k = clamp01((t - a) / (b - a)); return k * k * (3 - 2 * k); };
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const VFOV = (2 * Math.atan(Math.tan(deg(RAW_HFOV / 2)) * (9 / 16)) * 180) / Math.PI;
+const P = (x: number, y: number, h = 0): V3 => [x, h, -y]; // plan → cảnh
+
+// ---------------------------------------------------------------- thời gian (s)
+export const STL = {
+  busGo: 0.0,               // xe buýt đã lăn bánh, cách 40 m
+  waveA: 0.6, waveB: 1.8,   // G01 tay phải vẫy
+  stop: 3.0,                // dừng cạnh nhà chờ
+  lookA: 3.4, lookB: 6.2,   // G02 quay trái 120°
+  stepA: 6.5, stepB: 7.3,   // G03 bước tới cột trạm
+  traceA: 7.2, traceB: 9.0, // ngón tay dò bảng giờ
+  signA: 9.2, signB: 10.3,  // lia sang biển ELLERBY 7
+  phoneA: 10.5, phoneB: 11.4, // G04 rút điện thoại
+  dial: 11.6, ear: 12.3,      // bấm Dad, áp tai trái
+};
+
+// ---------------------------------------------------------------- bố cục (theo plan.json)
+const ROAD = { y0: 20.0, y1: 26.5 };
+const SHELTER = { x0: 28.5, x1: 32.5, y0: 15.5, y1: 16.9, h: 2.45 };
+const LAMP = { x: 33.1, y: 17.8, h: 6.5, headY: 20.75, headH: 5.85 }; // StreetLightRegular.fbx: cột 6,5 m, cần vươn 3 m ra đường
+const POLE = { x: 27.5, y: 18.1 };
+const SCARECROW = { x: 33.0, y: 78.0, h: 3.0 }; // bìa rừng (rừng Bắc bắt đầu ở y 86), cách nhà chờ ~60 m
+const SIGN = { x: 36.1, y: 26.85 };
+
+// ---------------------------------------------------------------- máy quay
+const camAt = (t: number) => {
+  // G01: chạy 15 m trên lề sỏi (12 → 27), chậm dần, dừng ở 3,0 s
+  const run = smooth(t, 0, STL.stop);
+  const runX = lerp(12, 27, 1 - Math.pow(1 - clamp01(t / STL.stop), 1.6));
+  const moving = t < STL.stop ? 1 - 0.7 * run : 0;
+  const ph = t * 2 * Math.PI * 2.6; // 2,6 bước/s
+  const bob = moving * 0.05 * Math.abs(Math.sin(ph / 2));
+  const sway = moving * 0.03 * Math.sin(ph / 2);
+  // thở dốc sau khi chạy, nhỏ dần
+  const pant = (t > STL.stop - 0.4 ? 1 : 0) * 0.012 * Math.sin(t * 9) * (1 - smooth(t, 4, 9)) + 0.004 * Math.sin(t * 2.2);
+  const step = smooth(t, STL.stepA, STL.stepB);
+  const x = lerp(runX, 27.45, step), y = lerp(lerp(19.2, 18.95, run), 18.5, step);
+  // yaw plan (độ, 0 = Bắc, 90 = Đông), chỉ quay trái liên tục: 90 → -30 (G02) → -193 (cột trạm, G03) → -313 (biển ELLERBY) → -355 (bù nhìn, G04)
+  let yaw = 90 + 3 * Math.sin(t * 1.7) * moving;
+  yaw = lerp(yaw, -30, smooth(t, STL.lookA, STL.lookB));
+  yaw = lerp(yaw, -193, smooth(t, 6.2, 7.0));
+  yaw = lerp(yaw, -313, smooth(t, STL.signA, STL.signB));
+  yaw = lerp(yaw, -355, smooth(t, STL.phoneA + 0.6, STL.ear));
+  let pitch = -2 - bob * 25 + pant * 30;
+  pitch = lerp(pitch, -14, smooth(t, 6.6, 7.2) * (1 - smooth(t, 9.0, 9.6)));
+  pitch = lerp(pitch, -22, smooth(t, STL.phoneA, STL.phoneA + 0.4) * (1 - smooth(t, STL.dial + 0.2, STL.ear)));
+  const roll = sway * 50 + 0.5 * Math.sin(t * 1.3) - 4 * smooth(t, STL.dial, STL.ear);
+  return { pos: P(x + sway * 0.3, y, 1.65 - bob + pant), yaw: -yaw, pitch, roll };
+};
+
+const CameraRig: React.FC<{ t: number }> = ({ t }) => {
+  const { camera, gl, scene } = useThree();
+  useLayoutEffect(() => {
+    gl.toneMapping = THREE.ACESFilmicToneMapping;
+    gl.toneMappingExposure = 1.15;
+    gl.outputColorSpace = THREE.SRGBColorSpace;
+    scene.fog = new THREE.FogExp2(0x1a2333, 0.006);
+    scene.background = new THREE.Color(0x0a0f18);
+    const { pos, yaw, pitch, roll } = camAt(t);
+    const cam = camera as THREE.PerspectiveCamera;
+    cam.position.set(...pos);
+    cam.rotation.order = "YXZ";
+    cam.rotation.set(deg(pitch), deg(yaw), deg(roll));
+    cam.fov = VFOV; cam.near = 0.03; cam.far = 400;
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld(true);
+  }, [camera, gl, scene, t]);
+  return null;
+};
+
+// ---------------------------------------------------------------- tài nguyên
+type Assets = { scare: THREE.Group; trees: THREE.BufferGeometry[]; stand: THREE.Group; light: THREE.Group; mill: THREE.Group; body: THREE.Group; phone: THREE.Group };
+const loadFbx = (file: string) => new Promise<THREE.Group>((res, rej) => { let g: THREE.Group | null = null; const mgr = new THREE.LoadingManager(() => res(g!)); mgr.onError = (u) => console.warn("thiếu file", u); new FBXLoader(mgr).load(staticFile(file), (x) => { g = x; }, undefined, rej); });
+const useAssets = () => {
+  const [obj, setObj] = useState<Assets | null>(null);
+  const [handle] = useState(() => delayRender("scarecrow assets", { timeoutInMilliseconds: 600000 }));
+  useEffect(() => {
+    (async () => {
+      const g = await new GLTFLoader().loadAsync(staticFile("scarecrow/scarecrow.glb"));
+      const trees = [await loadTreeBin("mile14/tree1.bin"), await loadTreeBin("mile14/tree2.bin")];
+      const stand = await loadFbx("scarecrow/bus_stand.fbx");
+      const light = await loadFbx("scarecrow/streetlight.fbx");
+      const mill = await new OBJLoader().loadAsync(staticFile("scarecrow/windmill.obj"));
+      const mtex = await new THREE.TextureLoader().loadAsync(staticFile("scarecrow/windmill.jpg")); mtex.colorSpace = THREE.SRGBColorSpace;
+      mill.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.material = solid(new THREE.MeshStandardMaterial({ map: mtex, roughness: 0.95, side: THREE.DoubleSide })); });
+      const body = await loadFbx("mile14/talk-c.fbx");
+      const phone = await loadFbx("scarecrow/phone.fbx");
+      setObj({ scare: g.scene, trees, stand, light, mill, body, phone });
+    })().catch((e) => { console.error(e); continueRender(handle); });
+  }, [handle]);
+  useEffect(() => { if (obj) setTimeout(() => continueRender(handle), 1200); }, [obj, handle]);
+  return obj;
+};
+const solid = (m: THREE.MeshStandardMaterial) => { m.transparent = false; m.opacity = 1; m.depthWrite = true; return m; };
+
+// ---------------------------------------------------------------- mặt đất: đường, lề sỏi, mương, cánh đồng, dốc cỏ
+const Ground: React.FC = () => {
+  const asphalt = useMemo(() => canvasTex(512, 512, (c) => {
+    c.fillStyle = "#2a2a2b"; c.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 9000; i++) { const v = 30 + rnd(i) * 40; c.fillStyle = `rgb(${v},${v},${v + 2})`; c.fillRect(rnd(i + 1) * 512, rnd(i + 2) * 512, 2, 2); }
+    c.strokeStyle = "rgba(15,15,15,.6)"; c.lineWidth = 3; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(rnd(k + 40) * 512, 0); c.bezierCurveTo(rnd(k + 41) * 512, 200, rnd(k + 42) * 512, 300, rnd(k + 43) * 512, 512); c.stroke(); }
+  }), []);
+  const gravel = useMemo(() => canvasTex(256, 256, (c) => {
+    c.fillStyle = "#4a4640"; c.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 4000; i++) { const v = 50 + rnd(i + 9) * 70; c.fillStyle = `rgb(${v},${v - 4},${v - 9})`; c.beginPath(); c.arc(rnd(i + 3) * 256, rnd(i + 4) * 256, 1 + rnd(i + 5) * 2, 0, 7); c.fill(); }
+  }), []);
+  const field = useMemo(() => canvasTex(512, 512, (c) => {
+    c.fillStyle = "#5b5030"; c.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 14000; i++) { const v = rnd(i + 7); c.strokeStyle = `rgba(${120 + v * 60},${100 + v * 50},${50 + v * 20},.5)`; const x = rnd(i + 8) * 512, y = rnd(i + 9) * 512; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (rnd(i) - 0.5) * 4, y - 3 - v * 5); c.stroke(); }
+    for (let r = 0; r < 512; r += 16) { c.fillStyle = "rgba(30,25,12,.25)"; c.fillRect(0, r, 512, 5); } // hàng gặt
+  }), []);
+  [asphalt, gravel, field].forEach((tx) => { tx.wrapS = tx.wrapT = THREE.RepeatWrapping; });
+  const aMat = useMemo(() => { const tx = asphalt.clone(); tx.repeat.set(30, 3); tx.needsUpdate = true; return new THREE.MeshStandardMaterial({ map: tx, roughness: 0.92 }); }, [asphalt]);
+  const gMat = useMemo(() => { const tx = gravel.clone(); tx.repeat.set(80, 2); tx.needsUpdate = true; return new THREE.MeshStandardMaterial({ map: tx, roughness: 1 }); }, [gravel]);
+  const fMat = useMemo(() => { const tx = field.clone(); tx.repeat.set(40, 40); tx.needsUpdate = true; return new THREE.MeshStandardMaterial({ map: tx, roughness: 1, color: "#9a9080" }); }, [field]);
+  const grassMat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#3d4426", roughness: 1 }), []);
+  return (
+    <group>
+      {/* cánh đồng (Bắc) + đất phía Nam, rất rộng */}
+      <mesh material={fMat} rotation={[-Math.PI / 2, 0, 0]} position={[30, -0.02, -150]}><planeGeometry args={[500, 260]} /></mesh>
+      <mesh material={grassMat} rotation={[-Math.PI / 2, 0, 0]} position={[30, -0.02, 80]}><planeGeometry args={[500, 200]} /></mesh>
+      {/* đường nhựa */}
+      <mesh material={aMat} rotation={[-Math.PI / 2, 0, 0]} position={[30, 0.0, -(ROAD.y0 + ROAD.y1) / 2]} receiveShadow><planeGeometry args={[400, ROAD.y1 - ROAD.y0]} /></mesh>
+      {/* vạch trắng mép đường (mờ, cũ) */}
+      {[ROAD.y0 + 0.25, ROAD.y1 - 0.25].map((y) => (
+        <mesh key={y} rotation={[-Math.PI / 2, 0, 0]} position={[30, 0.004, -y]}><planeGeometry args={[400, 0.1]} /><meshStandardMaterial color="#8c8a82" roughness={0.8} /></mesh>
+      ))}
+      {/* lề sỏi Nam */}
+      <mesh material={gMat} rotation={[-Math.PI / 2, 0, 0]} position={[30, 0.03, -19.25]} receiveShadow><planeGeometry args={[400, 1.5]} /></mesh>
+      {/* nền bê tông nhà chờ */}
+      <mesh position={P(30.5, 16.6, 0.04)} receiveShadow><boxGeometry args={[5.2, 0.08, 3.0]} /><meshStandardMaterial color="#6d6a64" roughness={0.95} /></mesh>
+      {/* mương cạn Bắc: dải tối */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[30, -0.01, -27.25]}><planeGeometry args={[400, 1.5]} /><meshStandardMaterial color="#26281a" roughness={1} /></mesh>
+    </group>
+  );
+};
+
+// cỏ khô cao thành bụi dọc mương + quanh nhà chờ (instanced)
+const Tufts: React.FC = () => {
+  const geo = useMemo(() => { const g = new THREE.ConeGeometry(0.11, 0.42, 4, 1, true); g.translate(0, 0.2, 0); return g; }, []);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#3f3a25", roughness: 1, side: THREE.DoubleSide }), []);
+  const mesh = useMemo(() => {
+    const pts: V3[] = [];
+    for (let i = 0; i < 6000; i++) {
+      const x = -40 + rnd(i) * 140;
+      const band = rnd(i + 3);
+      const y = band < 0.6 ? 26.6 + rnd(i + 5) * 2.2 : 10.5 + rnd(i + 6) * 4.8;
+      if (y > 15 && y < 17.4 && x > 27.6 && x < 34) continue;
+      pts.push(P(x, y, 0));
+    }
+    const m = new THREE.InstancedMesh(geo, mat, pts.length);
+    const M = new THREE.Matrix4();
+    pts.forEach((p, i) => { const s = 0.6 + rnd(i + 11) * 0.9; M.compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd(i + 21) * 0.5 - 0.25, rnd(i) * 6, (rnd(i + 2) - 0.5) * 0.6)), new THREE.Vector3(s, s * (0.8 + rnd(i + 4)), s)); m.setMatrixAt(i, M); });
+    return m;
+  }, [geo, mat]);
+  return <primitive object={mesh} />;
+};
+
+// rừng thông: cây thật (bin) gần + cây nón xa (instanced)
+const Forest: React.FC<{ trees: THREE.BufferGeometry[] }> = ({ trees }) => {
+  const mats = useMemo(() => [new THREE.MeshStandardMaterial({ color: "#3a3029", roughness: 0.95 }), new THREE.MeshStandardMaterial({ color: "#25331f", roughness: 0.9, side: THREE.DoubleSide })], []);
+  const near = useMemo(() => {
+    const out: { x: number; y: number; h: number; m: number; yaw: number }[] = [];
+    for (let i = 0; i < 46; i++) { const x = 4 + rnd(i + 200) * 56; const y = 1.5 + rnd(i + 300) * 7.5; out.push({ x, y, h: 0.9 + rnd(i) * 0.5, m: i % 2, yaw: rnd(i + 9) * 6 }); }
+    return out;
+  }, []);
+  const cones = useMemo(() => {
+    const trunk = new THREE.CylinderGeometry(0.15, 0.28, 1, 6); trunk.translate(0, 0.5, 0);
+    const cone = new THREE.ConeGeometry(1, 1, 8); cone.translate(0, 0.5, 0);
+    const tM = new THREE.MeshStandardMaterial({ color: "#2b231d", roughness: 1 });
+    const nM = new THREE.MeshStandardMaterial({ color: "#121c14", roughness: 0.95 });
+    const spots: { x: number; y: number; h: number }[] = [];
+    // rừng Nam (sau nhà chờ), rừng Bắc (bìa cánh đồng, y 112–170), rừng quanh khúc cua Đông (x 56–120)
+    for (let i = 0; i < 900; i++) spots.push({ x: -80 + rnd(i + 1000) * 220, y: -60 + rnd(i + 2000) * 60, h: 16 + rnd(i + 3000) * 14 });
+    for (let i = 0; i < 1100; i++) spots.push({ x: -120 + rnd(i + 4000) * 280, y: 86 + rnd(i + 5000) * 80, h: 15 + rnd(i + 6000) * 15 });
+    for (let i = 0; i < 260; i++) spots.push({ x: 58 + rnd(i + 7000) * 70, y: -20 + rnd(i + 8000) * 38.5, h: 15 + rnd(i + 9000) * 12 });
+    const ok = spots.filter((s) => !(s.y > 9.5 && s.y < 85) && !(s.x > 56 && s.y > 17 && s.y < 29 && s.x < 70));
+    const T = new THREE.InstancedMesh(trunk, tM, ok.length), N = new THREE.InstancedMesh(cone, nM, ok.length * 3);
+    const M = new THREE.Matrix4(), q = new THREE.Quaternion();
+    ok.forEach((s, i) => {
+      const [wx, , wz] = P(s.x, s.y);
+      M.compose(new THREE.Vector3(wx, 0, wz), q, new THREE.Vector3(1, s.h, 1)); T.setMatrixAt(i, M);
+      for (let k = 0; k < 3; k++) { const r = (2.4 - k * 0.6) * (0.8 + rnd(i + k) * 0.4); M.compose(new THREE.Vector3(wx, s.h * (0.22 + k * 0.24), wz), q, new THREE.Vector3(r, s.h * 0.42, r)); N.setMatrixAt(i * 3 + k, M); }
+    });
+    return [T, N];
+  }, []);
+  return (
+    <group>
+      {near.map((tr, i) => <mesh key={i} geometry={trees[tr.m]} material={mats} position={P(tr.x, tr.y)} rotation={[0, tr.yaw, 0]} scale={tr.h} />)}
+      {cones.map((m, i) => <primitive key={i} object={m} />)}
+    </group>
+  );
+};
+
+// ---------------------------------------------------------------- nhà chờ kính, cột đèn, cột trạm, biển ELLERBY
+// Bus_Stand.fbx (chủ kênh gửi): đơn vị cm, dài 4,84 m theo z cục bộ, mặt mở hướng +x cục bộ → xoay 90° để mặt mở nhìn ra đường (Bắc).
+// File không có kính → thêm vách kính (mesh riêng) ở lưng và hai hông: "hộp kính" của truyện.
+const Shelter: React.FC<{ src: THREE.Group }> = ({ src }) => {
+  const obj = useMemo(() => {
+    const g = src.clone(true);
+    g.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      m.castShadow = true; m.receiveShadow = true; m.visible = true;
+      const mats = ([] as THREE.Material[]).concat(m.material).map((x) => {
+        const p = x as THREE.MeshPhongMaterial;
+        const st = new THREE.MeshStandardMaterial({ map: p.map ?? null, color: p.map ? "#ffffff" : "#3c4a44", roughness: 0.7, metalness: p.map ? 0.05 : 0.5, side: THREE.DoubleSide });
+        if (st.map) st.map.colorSpace = THREE.SRGBColorSpace;
+        return solid(st);
+      });
+      m.material = mats.length === 1 ? mats[0] : mats;
+    });
+    g.scale.setScalar(0.01);
+    g.rotation.y = Math.PI / 2;
+    g.position.set(30.5, 0.08, -16.65);
+    return g;
+  }, [src]);
+  const glass = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#c4d2d8", roughness: 0.12, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide }), []);
+  return (
+    <group>
+      <primitive object={obj} />
+      <mesh material={glass} position={P(30.5, 15.73, 1.1)}><planeGeometry args={[4.15, 1.8]} /></mesh>
+      {[28.43, 32.57].map((x) => <mesh key={x} material={glass} position={P(x, 16.05, 1.0)} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[1.05, 1.6]} /></mesh>)}
+      <mesh position={P(33.4, 16.4, 0.45)}><cylinderGeometry args={[0.24, 0.24, 0.9, 14]} /><meshStandardMaterial color="#2c3a2d" roughness={0.7} /></mesh>
+    </group>
+  );
+};
+
+const timetableTex = () => canvasTex(256, 384, (c) => {
+  c.fillStyle = "#f1efe8"; c.fillRect(0, 0, 256, 384);
+  c.fillStyle = "#1f5f3a"; c.fillRect(0, 0, 256, 56);
+  c.fillStyle = "#fff"; c.font = "bold 26px DejaVu Sans"; c.fillText("ROUTE 47", 14, 26); c.font = "15px DejaVu Sans"; c.fillText("Lindenhof → Ellerby", 14, 47);
+  c.fillStyle = "#222"; c.font = "bold 17px DejaVu Sans Mono";
+  const rows = [["5", "12"], ["6", "12  42"], ["7", "12  42"], ["8", "42"], ["…", ""], ["21", "41"], ["22", "41"], ["23", "41"]];
+  rows.forEach(([h, m], i) => { const y = 88 + i * 34; c.fillText(h.padStart(2, " "), 16, y); c.fillText(m, 70, y); c.fillStyle = "#ccc"; c.fillRect(10, y + 9, 236, 1); c.fillStyle = "#222"; });
+  c.fillStyle = "#555"; c.font = "13px DejaVu Sans"; c.fillText("AM 5–11 · PM 9–11  ·  LAST BUS 11:41 PM", 12, 370);
+});
+const StopPole: React.FC = () => {
+  const tt = useMemo(timetableTex, []);
+  const sign = useMemo(() => canvasTex(256, 256, (c) => {
+    c.fillStyle = "#1f5f3a"; c.fillRect(0, 0, 256, 256); c.fillStyle = "#fff"; c.beginPath(); c.arc(128, 92, 62, 0, 7); c.fill();
+    c.fillStyle = "#1f5f3a"; c.font = "bold 84px DejaVu Sans"; c.textAlign = "center"; c.fillText("B", 128, 122);
+    c.fillStyle = "#fff"; c.font = "bold 22px DejaVu Sans"; c.fillText("BENTON COUNTY", 128, 192); c.fillText("TRANSIT · 47", 128, 222);
+  }), []);
+  const metal = useMemo(() => solid(new THREE.MeshStandardMaterial({ color: "#8a8f93", metalness: 0.7, roughness: 0.4 })), []);
+  return (
+    <group position={P(POLE.x, POLE.y)}>
+      <mesh material={metal} position={[0, 1.3, 0]}><cylinderGeometry args={[0.04, 0.04, 2.6, 10]} /></mesh>
+      <mesh position={[0, 2.35, -0.03]}><boxGeometry args={[0.48, 0.48, 0.02]} /><meshStandardMaterial map={sign} roughness={0.5} side={THREE.DoubleSide} /></mesh>
+      {/* bảng giờ: mặt hướng Bắc (−z cảnh) → đọc được khi đứng ở lề đường nhìn Nam */}
+      <mesh position={[0, 1.52, -0.05]} rotation={[0, Math.PI, 0]}><boxGeometry args={[0.24, 0.36, 0.012]} /><meshStandardMaterial map={tt} roughness={0.35} side={THREE.DoubleSide} /></mesh>
+    </group>
+  );
+};
+const Ellerby: React.FC = () => {
+  const tex = useMemo(() => canvasTex(512, 160, (c) => {
+    c.fillStyle = "#e7b51f"; c.beginPath(); c.moveTo(0, 0); c.lineTo(430, 0); c.lineTo(512, 80); c.lineTo(430, 160); c.lineTo(0, 160); c.fill();
+    c.fillStyle = "#1c1a16"; c.font = "bold 64px DejaVu Sans"; c.fillText("ELLERBY", 24, 104); c.fillText("7", 400, 104);
+  }), []);
+  return (
+    <group position={P(SIGN.x, SIGN.y)}>
+      <mesh position={[0, 1.1, 0]}><cylinderGeometry args={[0.035, 0.035, 2.2, 8]} /><meshStandardMaterial color="#6f7377" metalness={0.6} roughness={0.5} /></mesh>
+      {/* mặt biển hướng Nam (+z cảnh) về phía nhà chờ */}
+      <mesh position={[0.3, 2.0, 0.04]}><boxGeometry args={[1.1, 0.34, 0.02]} /><meshStandardMaterial map={tex} roughness={0.5} side={THREE.DoubleSide} /></mesh>
+    </group>
+  );
+};
+
+// cột đèn natri: cột + cần vươn ra đường + chao đèn phát sáng + đèn chiếu cam
+const Lamp: React.FC<{ t: number; src: THREE.Group }> = ({ t, src }) => {
+  const obj = useMemo(() => {
+    const g = src.clone(true);
+    g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.material = solid(new THREE.MeshStandardMaterial({ color: "#5d6266", metalness: 0.75, roughness: 0.42 })); } });
+    g.scale.setScalar(LAMP.h / 2270); // file: cột cao 2270 đơn vị, cần vươn 1072 về −z → cột 6,5 m, cần 3,07 m
+    g.position.set(...P(LAMP.x, LAMP.y, 0));
+    return g;
+  }, [src]);
+  const flick = 1 - 0.06 * (Math.sin(t * 50) > 0.96 ? 1 : 0); // rè rè, chớp rất nhẹ
+  const head = P(LAMP.x, LAMP.headY, LAMP.headH);
+  const target = useMemo(() => { const o = new THREE.Object3D(); o.position.set(...P(LAMP.x - 0.8, 17.6, 0)); return o; }, []);
+  return (
+    <group>
+      <primitive object={obj} />
+      <mesh position={[head[0], head[1] - 0.02, head[2]]}><boxGeometry args={[0.3, 0.03, 0.5]} /><meshBasicMaterial color={new THREE.Color("#ffb45a").multiplyScalar(2.2 * flick)} toneMapped={false} /></mesh>
+      <primitive object={target} />
+      <spotLight position={[head[0], head[1] - 0.08, head[2]]} target={target} color="#ff9e45" intensity={260 * flick} distance={26} angle={deg(64)} penumbra={0.55} decay={1.6} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} />
+      <pointLight position={[head[0], head[1] - 0.3, head[2]]} color="#ff9a40" intensity={6 * flick} distance={9} decay={2} />
+    </group>
+  );
+};
+
+// cối xay gió gỗ cổ (Bogdanka, chủ kênh gửi) trên gò cuối cánh đồng, Đông Bắc: bóng đen rùng rợn
+const Mill: React.FC<{ src: THREE.Group }> = ({ src }) => {
+  const obj = useMemo(() => { const g = src.clone(true); g.position.set(4.5, 1.07, 0); const w = new THREE.Group(); w.add(g); w.scale.setScalar(0.45); w.position.set(...P(62, 82, 0.6)); w.rotation.y = deg(-150); return w; }, [src]);
+  return (
+    <group>
+      <primitive object={obj} />
+      <mesh position={P(62, 82, -3.5)} scale={[16, 4.6, 12]}><sphereGeometry args={[1, 20, 10]} /><meshStandardMaterial color="#3a3523" roughness={1} /></mesh>
+    </group>
+  );
+};
+
+// thiêu thân quanh bóng đèn
+const Moths: React.FC<{ t: number }> = ({ t }) => {
+  const head = P(LAMP.x, LAMP.headY, LAMP.headH - 0.15);
+  return (
+    <group>
+      {Array.from({ length: 9 }, (_, i) => {
+        const a = t * (2.2 + rnd(i) * 2.5) + i * 1.7, r = 0.25 + rnd(i + 4) * 0.45;
+        return <mesh key={i} position={[head[0] + Math.cos(a) * r, head[1] - 0.1 + Math.sin(a * 1.7) * 0.25, head[2] + Math.sin(a) * r]}><sphereGeometry args={[0.018, 5, 4]} /><meshBasicMaterial color="#d9c7a0" /></mesh>;
+      })}
+    </group>
+  );
+};
+
+// 3 cối xay gió trên đồi Đông Bắc, đèn đỏ nhấp nháy đồng bộ
+const Windmills: React.FC<{ t: number }> = ({ t }) => {
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#7d8590", roughness: 0.6 }), []);
+  const on = Math.sin(t * Math.PI * 1.0) > 0.4;
+  return (
+    <group>
+      {[[110, 190], [150, 215], [190, 200]].map(([x, y], i) => {
+        const [wx, , wz] = P(x, y); const H = 70;
+        return (
+          <group key={i} position={[wx, 0, wz]}>
+            <mesh material={mat} position={[0, H / 2, 0]}><cylinderGeometry args={[0.9, 1.8, H, 10]} /></mesh>
+            <mesh material={mat} position={[0, H, 1.5]}><boxGeometry args={[2.2, 2.2, 6]} /></mesh>
+            <group position={[0, H, 4.6]} rotation={[0, 0, t * 0.6 + i * 1.1]}>
+              {[0, 1, 2].map((k) => <mesh key={k} material={mat} rotation={[0, 0, (k * 2 * Math.PI) / 3]} position={[0, 0, 0]}><boxGeometry args={[1.2, 0.3, 0.3]} /><mesh material={mat} position={[0, 19, 0]}><boxGeometry args={[1.4, 38, 0.3]} /></mesh></mesh>)}
+            </group>
+            <mesh position={[0, H + 1.4, 1.5]}><sphereGeometry args={[0.7, 8, 6]} /><meshBasicMaterial color={on ? new THREE.Color("#ff2a2a").multiplyScalar(4) : "#300"} toneMapped={false} /></mesh>
+          </group>
+        );
+      })}
+      {/* đồi thấp phía sau */}
+      <mesh position={P(150, 230, -40)} scale={[220, 60, 60]}><sphereGeometry args={[1, 24, 12]} /><meshStandardMaterial color="#141a1c" roughness={1} /></mesh>
+    </group>
+  );
+};
+
+// xe buýt: khối đơn giản (chỉ thấy đuôi từ xa), chạy về Đông, cua phải vào rừng ở x≈58
+const busAt = (t: number) => {
+  const s = 40 + 3 * t + 3.2 * t * t; // m dọc tuyến, tăng tốc
+  const x0 = 12 + s; // đầu đuôi xe
+  const R = 22, cx = 58;
+  if (x0 <= cx) return { x: x0, y: 21.8, yaw: 0 };
+  const a = (x0 - cx) / R; // rad cua phải (về Nam)
+  return { x: cx + R * Math.sin(a), y: 21.8 - R * (1 - Math.cos(a)), yaw: a };
+};
+const Bus: React.FC<{ t: number }> = ({ t }) => {
+  const b = busAt(t);
+  const body = useMemo(() => solid(new THREE.MeshStandardMaterial({ color: "#d8d4cb", roughness: 0.5, metalness: 0.2 })), []);
+  const dark = useMemo(() => solid(new THREE.MeshStandardMaterial({ color: "#1a1c1e", roughness: 0.4 })), []);
+  const red = new THREE.Color("#ff2418").multiplyScalar(5);
+  if (t > 6) return null;
+  return (
+    <group position={P(b.x, b.y)} rotation={[0, -b.yaw, 0]}>
+      {/* thân xe dài 12 m về phía trước (+x) */}
+      <mesh material={body} position={[6.2, 1.75, 0]} castShadow><boxGeometry args={[12, 2.9, 2.55]} /></mesh>
+      <mesh material={dark} position={[0.18, 2.1, 0]}><boxGeometry args={[0.04, 1.0, 2.2]} /></mesh>
+      {[-1.05, 1.05].map((z) => <mesh key={z} position={[0.16, 0.95, z]}><boxGeometry args={[0.04, 0.42, 0.22]} /><meshBasicMaterial color={red} toneMapped={false} /></mesh>)}
+      <pointLight position={[-0.4, 0.9, 0]} color="#ff2a1a" intensity={30} distance={14} decay={2} />
+      {[1.2, 9.5].map((x) => [-1.2, 1.2].map((z) => <mesh key={`${x}${z}`} position={[x, 0.5, z]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.5, 0.5, 0.3, 14]} /><meshStandardMaterial color="#111" /></mesh>))}
+    </group>
+  );
+};
+
+// ---------------------------------------------------------------- bù nhìn (đứng yên ở bìa rừng, tay dang chữ T như bù nhìn thật)
+const Scarecrow: React.FC<{ src: THREE.Group }> = ({ src }) => {
+  const obj = useMemo(() => {
+    const g = SkeletonUtils.clone(src) as THREE.Group; // SkinnedMesh: phải clone cả bộ xương
+    g.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) {
+        m.castShadow = true; m.frustumCulled = false; m.visible = true;
+        const mat = (m.material as THREE.MeshStandardMaterial).clone();
+        solid(mat); mat.side = THREE.DoubleSide; mat.emissive = new THREE.Color(0); mat.roughness = 0.95; mat.metalness = 0; mat.color = new THREE.Color(1.35, 1.3, 1.25);
+        m.material = mat;
+      }
+    });
+    g.updateMatrixWorld(true);
+    // chiều cao đo bằng xương (hộp bao của SkinnedMesh không tính phép biến đổi của Armature)
+    const top = g.getObjectByName("head_end"), toe = g.getObjectByName("LeftToeBase");
+    const hNow = top && toe ? top.getWorldPosition(new THREE.Vector3()).y - toe.getWorldPosition(new THREE.Vector3()).y + 0.12 : 1.7;
+    g.scale.multiplyScalar(SCARECROW.h / Math.max(0.05, hNow));
+    console.log("SCARECROW hNow", hNow);
+    g.position.set(...P(SCARECROW.x, SCARECROW.y));
+    g.rotation.y = 0; // mặt nhìn +z cảnh = Nam (về phía đường)
+    return g;
+  }, [src]);
+  return <primitive object={obj} />;
+};
+
+// ---------------------------------------------------------------- điện thoại (SmartPhone.fbx, chủ kênh gửi): đơn vị cm, dài 14,7 cm theo z, màn hình hướng −y.
+// Chuẩn hoá: trục dài = Y cục bộ, màn hình = +Z cục bộ, tâm ở gốc. Bỏ tấm nền "Plane" và logo hãng (không để thương hiệu thật).
+const PHONE_SCREEN = { w: 0.066, h: 0.138 };
+const screenTex = (mode: "home" | "call") => canvasTex(264, 552, (c) => {
+  const g = c.createLinearGradient(0, 0, 0, 552); g.addColorStop(0, "#1d2a44"); g.addColorStop(1, "#0b0f1a"); c.fillStyle = g; c.fillRect(0, 0, 264, 552);
+  c.fillStyle = "#fff"; c.textAlign = "center";
+  if (mode === "home") { c.font = "bold 64px DejaVu Sans"; c.fillText("11:42", 132, 120); c.font = "20px DejaVu Sans"; c.fillText("Friday, November 27", 132, 156); c.font = "bold 26px DejaVu Sans"; c.fillText("Dad", 132, 330); c.fillStyle = "#2fbf5a"; c.beginPath(); c.arc(132, 420, 40, 0, 7); c.fill(); c.fillStyle = "#fff"; c.font = "bold 22px DejaVu Sans"; c.fillText("CALL", 132, 428); }
+  else { c.font = "22px DejaVu Sans"; c.fillText("calling…", 132, 120); c.font = "bold 52px DejaVu Sans"; c.fillText("Dad", 132, 190); c.fillStyle = "#d8403a"; c.beginPath(); c.arc(132, 460, 40, 0, 7); c.fill(); }
+});
+const usePhone = (src: THREE.Group) => useMemo(() => {
+  const p = src.clone(true);
+  p.traverse((o) => {
+    const m = o as THREE.Mesh; if (!m.isMesh) return;
+    if (m.name === "Plane" || m.name === "MI_Logo") { m.visible = false; return; }
+    m.material = ([] as THREE.Material[]).concat(m.material).map((x) => solid(new THREE.MeshStandardMaterial({ color: /metal/i.test(x.name) ? "#3a3c40" : /glass|camara/i.test(x.name) ? "#101114" : "#16181c", metalness: 0.5, roughness: 0.35 })));
+  });
+  p.scale.setScalar(0.01); p.rotation.x = -Math.PI / 2; p.position.set(0, -0.0735, 0.0005);
+  const home = screenTex("home"), call = screenTex("call");
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(PHONE_SCREEN.w, PHONE_SCREEN.h), new THREE.MeshBasicMaterial({ map: home, toneMapped: false }));
+  scr.position.set(0, 0, 0.0052);
+  const g = new THREE.Group(); g.add(p); g.add(scr);
+  return { g, scr, home, call };
+}, [src]);
+
+// ---------------------------------------------------------------- thân + tay (Remy Mixamo, đầu ẩn), cách giải tay đã duyệt ở Mile 14
+type Pose = { w: THREE.Vector3; f: THREE.Vector3; n: THREE.Vector3; g: number; th: number; per?: number[]; ref: "palm" | "tip" };
+const BodyRig: React.FC<{ t: number; src: THREE.Group; phoneSrc: THREE.Group }> = ({ t, src, phoneSrc }) => {
+  const { camera } = useThree();
+  const rig = useMemo<RemyRig>(() => {
+    const r = buildRemyRig(src);
+    r.r.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) ([] as THREE.Material[]).concat(m.material).forEach((x) => { if (/top/i.test(x.name) || (x as THREE.MeshPhysicalMaterial).color?.getHexString() === "8f8a62") (x as THREE.MeshPhysicalMaterial).color = new THREE.Color("#2a3446"); }); });
+    return r;
+  }, [src]);
+  const phone = usePhone(phoneSrc);
+  const { r, g, bones, rest, primary, L, R, eyeMid, syncDup } = rig;
+  const { pos, yaw } = camAt(t);
+  const by = deg(yaw);
+  g.position.set(...pos);
+  g.rotation.set(0, by + Math.PI, 0);
+  r.position.set(-eyeMid.x, -eyeMid.y, -eyeMid.z - 0.07);
+  for (const [b, q] of rest) b.quaternion.copy(q);
+  for (const hb of bones["Head"] ?? []) hb.scale.setScalar(0.001);
+  for (const nb of bones["Neck"] ?? []) nb.scale.setScalar(0.4);
+  g.updateMatrixWorld(true);
+  const cam = camera as THREE.PerspectiveCamera; cam.updateMatrixWorld(true);
+  const camRel = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyMatrix4(cam.matrixWorld);
+  const camDir = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).transformDirection(cam.matrixWorld);
+  const nrm = (v: THREE.Vector3) => v.clone().normalize();
+  const fwd = new THREE.Vector3(-Math.sin(by), 0, -Math.cos(by)), right = new THREE.Vector3(Math.cos(by), 0, -Math.sin(by)), up = new THREE.Vector3(0, 1, 0), down = up.clone().negate();
+  const E = new THREE.Vector3(...pos);
+  // chạy: tay đánh theo bước (ngoài khung), dừng: buông dọc hông
+  const run = t < STL.stop ? 1 - smooth(t, STL.stop - 0.6, STL.stop) : 0;
+  const swing = (s: number) => run * 0.22 * Math.sin(t * 2 * Math.PI * 1.3 + (s > 0 ? 0 : Math.PI));
+  const restP = (s: number): Pose => ({ w: E.clone().add(right.clone().multiplyScalar(s * 0.23)).add(down.clone().multiplyScalar(0.8 - run * 0.25)).add(fwd.clone().multiplyScalar(0.04 + swing(s))), f: nrm(down.clone().add(fwd.clone().multiplyScalar(0.2 + run * 0.6))), n: nrm(right.clone().multiplyScalar(-s)), g: 0.35 + run * 0.4, th: 0.2, ref: "palm" });
+  const blend = (a: Pose, b: Pose, k: number): Pose => ({ w: a.w.clone().lerp(b.w, k), f: nrm(a.f.clone().lerp(b.f, k)), n: nrm(a.n.clone().lerp(b.n, k)), g: lerp(a.g, b.g, k), th: lerp(a.th, b.th, k), per: (a.per || b.per) ? [0, 1, 2, 3].map((i) => lerp((a.per ?? [1, 1, 1, 1])[i], (b.per ?? [1, 1, 1, 1])[i], k)) : undefined, ref: k > 0.5 ? b.ref : a.ref });
+  const refPt = (A: Arm, kind: Pose["ref"]) => kind === "palm" ? wpos(A.hand).lerp(wpos(A.mid), 0.75) : (() => { const a = wpos(A.fingers[0][1]), b = wpos(A.fingers[0][2]); return b.clone().add(b.clone().sub(a).multiplyScalar(0.9)); })();
+  const place = (A: Arm, p: Pose, pole: THREE.Vector3) => {
+    let tgt = p.w.clone().sub(p.f.clone().multiplyScalar(p.ref === "palm" ? 0.075 : 0.17));
+    const fb = [...A.fingers.flat(), ...A.thumb];
+    for (let i = 0; i < 4; i++) {
+      solveArm(A, tgt, pole, p.f, p.n, 0.35);
+      for (const b of fb) b.quaternion.copy(rest.get(b)!);
+      grip(A, p.g, p.th, 1, p.per ?? [1, 1, 1, 1]);
+      g.updateMatrixWorld(true);
+      tgt = tgt.add(p.w.clone().sub(refPt(A, p.ref)).multiplyScalar(0.8));
+    }
+  };
+  // ===== TAY PHẢI
+  let pR = restP(1);
+  // G01: vẫy theo xe buýt — bàn tay mở, lòng bàn tay hướng ra trước, đưa qua lại
+  {
+    const k = smooth(t, STL.waveA, STL.waveA + 0.35) * (1 - smooth(t, STL.waveB - 0.3, STL.waveB));
+    if (k > 0) {
+      const wv = Math.sin((t - STL.waveA) * 2 * Math.PI * 2.2);
+      const wave: Pose = { w: camRel(0.2 + 0.05 * wv, 0.02, -0.5), f: nrm(camDir(0.15 * wv, 1, -0.25)), n: camDir(0, 0, -1), g: 0.08, th: 0.05, ref: "palm" };
+      pR = blend(pR, wave, k);
+    }
+  }
+  // G03: ngón trỏ dò bảng giờ: dòng 23:41 (cuối) → dừng → lên dòng 5:12 (đầu)
+  {
+    const k = smooth(t, STL.traceA - 0.3, STL.traceA + 0.15) * (1 - smooth(t, STL.traceB, STL.traceB + 0.45));
+    if (k > 0) {
+      const row = (px: number) => 1.52 + 0.18 - (px / 384) * 0.36;
+      const u = smooth(t, STL.traceA + 0.9, STL.traceB - 0.2);
+      const ty = lerp(row(326), row(88), u), tx = POLE.x - ((lerp(45, 30, u) / 256) - 0.5) * 0.24;
+      const tip = new THREE.Vector3(tx, ty - 0.004, -(POLE.y + 0.05 + 0.014));
+      const pt: Pose = { w: tip, f: nrm(new THREE.Vector3(0.25, 0.35, 1)), n: nrm(new THREE.Vector3(0.5, -0.2, 0.2)), g: 1.0, th: 0.75, per: [0.04, 1.2, 1.3, 1.35], ref: "tip" };
+      pR = blend(pR, pt, k);
+    }
+  }
+  // G04: rút điện thoại túi phải → trước mắt (dọc, màn hình về phía mắt) → ngón cái bấm CALL → áp tai phải
+  let phoneOn = false;
+  const kUp = smooth(t, STL.phoneA, STL.phoneB), kEar = smooth(t, STL.dial + 0.25, STL.ear);
+  let PC = new THREE.Vector3(), PQ = new THREE.Quaternion();
+  if (kUp > 0) {
+    phoneOn = true;
+    const pocket = E.clone().add(right.clone().multiplyScalar(0.2)).add(down.clone().multiplyScalar(0.85)).add(fwd.clone().multiplyScalar(0.05));
+    const front = camRel(0.05, -0.08, -0.33);
+    const ear = camRel(0.1, -0.02, 0.04);
+    const fr = (S: THREE.Vector3, U: THREE.Vector3) => { const X = nrm(U.clone().cross(S)); const U2 = nrm(S.clone().cross(X)); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, U2, S)); };
+    const qPocket = fr(right.clone(), down.clone()), qFront = fr(nrm(camDir(0, 0.15, 1)), camDir(0.15, 1, 0)), qEar = fr(nrm(camDir(-1, 0, 0.3)), camDir(0, 1, -0.4));
+    PC = pocket.clone().lerp(front, kUp).add(up.clone().multiplyScalar(0.06 * Math.sin(Math.PI * kUp))).lerp(ear, kEar);
+    PQ = qPocket.clone().slerp(qFront, kUp).slerp(qEar, kEar);
+    const S = new THREE.Vector3(0, 0, 1).applyQuaternion(PQ), U = new THREE.Vector3(0, 1, 0).applyQuaternion(PQ), X = new THREE.Vector3(1, 0, 0).applyQuaternion(PQ);
+    // lòng bàn tay áp mặt sau (lệch phải), ngón vòng qua cạnh trái, ngón cái ở cạnh dưới phải
+    const tap = Math.exp(-(((t - STL.dial) / 0.07) ** 2));
+    const hold: Pose = { w: PC.clone().add(S.clone().multiplyScalar(-0.02)).add(X.clone().multiplyScalar(0.032)).add(U.clone().multiplyScalar(-0.045)), f: nrm(X.clone().multiplyScalar(-1).add(U.clone().multiplyScalar(0.15))), n: S.clone(), g: 0.62, th: 0.12 + 0.3 * tap, per: [0.9, 1.0, 1.05, 1.1], ref: "palm" };
+    pR = blend(pR, hold, smooth(t, STL.phoneA - 0.15, STL.phoneA + 0.2));
+  }
+  const pL = restP(-1);
+  const poleL = down.clone().multiplyScalar(0.4).add(right.clone().multiplyScalar(-1)).add(fwd.clone().multiplyScalar(-0.35));
+  const poleR = down.clone().multiplyScalar(0.4).add(right.clone().multiplyScalar(1)).add(fwd.clone().multiplyScalar(-0.35));
+  place(L, pL, poleL);
+  place(R, pR, poleR);
+  syncDup();
+  g.updateMatrixWorld(true);
+  phone.g.visible = phoneOn;
+  phone.g.position.copy(PC); phone.g.quaternion.copy(PQ);
+  (phone.scr.material as THREE.MeshBasicMaterial).map = t >= STL.dial ? phone.call : phone.home;
+  return <group><primitive object={g} /><primitive object={phone.g} /></group>;
+};
+
+// bầu trời: sáng nhẹ ở chân trời (sương + ánh thị trấn xa) để hàng cây và bù nhìn hiện thành bóng đen
+const SkyDome: React.FC = () => {
+  const tex = useMemo(() => canvasTex(4, 256, (c) => {
+    const g = c.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, "#05070d"); g.addColorStop(0.55, "#0f1626"); g.addColorStop(0.82, "#26324a"); g.addColorStop(1, "#33405a");
+    c.fillStyle = g; c.fillRect(0, 0, 4, 256);
+  }), []);
+  return <mesh scale={380}><sphereGeometry args={[1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2 + 0.05]} /><meshBasicMaterial map={tex} side={THREE.BackSide} fog={false} depthWrite={false} /></mesh>;
+};
+
+// ---------------------------------------------------------------- khung chính
+export const ScarecrowStopRaw: React.FC<{ at?: number; probe?: number[] }> = ({ at, probe }) => {
+  const assets = useAssets();
+  const frame = useCurrentFrame();
+  const { width, height } = useVideoConfig();
+  const t = probe ? probe[Math.floor(frame / 4)] ?? 0 : at ?? frame / STOP_FPS;
+  return (
+    <AbsoluteFill style={{ background: "#0a0f18" }}>
+      {assets && <ThreeCanvas width={width} height={height} gl={{ antialias: true }} camera={{ fov: VFOV, near: 0.03, far: 400 }} shadows>
+        <CameraRig t={t} />
+        {/* trời đêm có trăng mờ sau sương: ánh xanh lạnh rất yếu */}
+        <hemisphereLight args={["#4a5d80", "#121410", 0.9]} />
+        <directionalLight position={[-40, 70, 160]} color="#a9bddf" intensity={1.5} />
+        <SkyDome />
+        <mesh position={[-110, 95, 240]}><sphereGeometry args={[5, 16, 12]} /><meshBasicMaterial color={new THREE.Color("#d8d2b8").multiplyScalar(1.3)} fog={false} toneMapped={false} /></mesh>
+        <Ground />
+        <Tufts />
+        <Forest trees={assets.trees} />
+        <Shelter src={assets.stand} />
+        <StopPole />
+        <Ellerby />
+        <Lamp t={t} src={assets.light} />
+        <Mill src={assets.mill} />
+        <Moths t={t} />
+        <Windmills t={t} />
+        <Bus t={t} />
+        <Scarecrow src={assets.scare} />
+        <BodyRig t={t} src={assets.body} phoneSrc={assets.phone} />
+      </ThreeCanvas>}
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 75% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.5) 100%)", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", left: 40, top: 30, color: "rgba(255,255,255,.85)", font: "600 34px 'DejaVu Sans Mono', monospace", opacity: t < 2.0 ? 1 : 0 }}>11:41 PM</div>
+    </AbsoluteFill>
+  );
+};
