@@ -72,6 +72,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Mile14-C08c-Raw" component={Mile14LotRaw} defaultProps={{ c08c: true }} durationInFrames={Math.ceil(C08C_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Mile14-C14b-Raw" component={Mile14LotRaw} defaultProps={{ arr: 0 }} durationInFrames={Math.round(ARRIVE_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Scarecrow-P1-Raw" component={ScarecrowStopRaw} durationInFrames={Math.round(STOP_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Scarecrow-P1-Zoom" component={ScarecrowStopRaw} defaultProps={{ probe: [13.5], zoom: 6 }} durationInFrames={4} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Scarecrow-P1-Probe" component={ScarecrowStopRaw} defaultProps={{ probe: [1.0, 4.8, 8.2, 11.9, 13.5] }} durationInFrames={20} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Mile14-C14b-Probe" component={Mile14LotRaw} defaultProps={{ arr: 0, probe: [0, 3] }} durationInFrames={120} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Mile14-C15-Raw" component={Mile14LotRaw} defaultProps={{ arr: ARRIVE_DURATION_S }} durationInFrames={Math.round(C15L_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />

@@ -14,7 +14,8 @@ import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { RAW_HFOV, canvasTex, loadTreeBin } from "../mile14/Scene";
 import { buildRemyRig, type RemyRig } from "../mile14/Drive";
-import { solveArm, grip, wpos, type Arm } from "../mile14/Office";
+import { solveArm, grip, wpos, aim, type Arm } from "../mile14/Office";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 type V3 = [number, number, number];
 export const STOP_FPS = 30;
@@ -74,6 +75,7 @@ const camAt = (t: number) => {
   return { pos: P(x + sway * 0.3, y, 1.65 - bob + pant), yaw: -yaw, pitch, roll };
 };
 
+let ZOOM = 0; // chỉ để kiểm tra: phóng to vào bù nhìn
 const CameraRig: React.FC<{ t: number }> = ({ t }) => {
   const { camera, gl, scene } = useThree();
   useLayoutEffect(() => {
@@ -88,6 +90,7 @@ const CameraRig: React.FC<{ t: number }> = ({ t }) => {
     cam.rotation.order = "YXZ";
     cam.rotation.set(deg(pitch), deg(yaw), deg(roll));
     cam.fov = VFOV; cam.near = 0.03; cam.far = 400;
+    if (ZOOM) { cam.fov = VFOV / ZOOM; cam.lookAt(...P(SCARECROW.x, SCARECROW.y, 1.6)); }
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld(true);
   }, [camera, gl, scene, t]);
@@ -163,7 +166,12 @@ const Ground: React.FC = () => {
 
 // cỏ khô cao thành bụi dọc mương + quanh nhà chờ (instanced)
 const Tufts: React.FC = () => {
-  const geo = useMemo(() => { const g = new THREE.ConeGeometry(0.11, 0.42, 4, 1, true); g.translate(0, 0.2, 0); return g; }, []);
+  // một bụi = 7 lá cỏ mảnh toả ra, nghiêng ngẫu nhiên
+  const geo = useMemo(() => mergeGeometries(Array.from({ length: 7 }, (_, k) => {
+    const b = new THREE.ConeGeometry(0.012, 0.5 + 0.25 * rnd(k + 70), 3, 1, true); b.translate(0, 0.25, 0);
+    b.rotateZ((rnd(k + 80) - 0.5) * 0.9); b.rotateY((k / 7) * Math.PI * 2); b.translate(Math.cos(k) * 0.05, 0, Math.sin(k) * 0.05);
+    return b;
+  }))!, []);
   const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#3f3a25", roughness: 1, side: THREE.DoubleSide }), []);
   const mesh = useMemo(() => {
     const pts: V3[] = [];
@@ -409,7 +417,16 @@ const Scarecrow: React.FC<{ src: THREE.Group }> = ({ src }) => {
     const top = g.getObjectByName("head_end"), toe = g.getObjectByName("LeftToeBase");
     const hNow = top && toe ? top.getWorldPosition(new THREE.Vector3()).y - toe.getWorldPosition(new THREE.Vector3()).y + 0.12 : 1.7;
     g.scale.multiplyScalar(SCARECROW.h / Math.max(0.05, hNow));
-    console.log("SCARECROW hNow", hNow);
+    // dang hai tay ngang chữ T như bù nhìn cắm cọc (mô hình gốc ở tư thế chữ A)
+    g.updateMatrixWorld(true);
+    for (const side of ["Left", "Right"]) {
+      const arm = g.getObjectByName(side + "Arm"), fore = g.getObjectByName(side + "ForeArm"), hand = g.getObjectByName(side + "Hand");
+      if (!arm || !fore || !hand) continue;
+      const out = Math.sign(wpos(arm).x - g.position.x) || (side === "Left" ? 1 : -1);
+      aim(arm, fore, wpos(arm).add(new THREE.Vector3(out, -0.05, 0)));
+      aim(fore, hand, wpos(fore).add(new THREE.Vector3(out, -0.12, 0.05)));
+    }
+    g.updateMatrixWorld(true);
     g.position.set(...P(SCARECROW.x, SCARECROW.y));
     g.rotation.y = 0; // mặt nhìn +z cảnh = Nam (về phía đường)
     return g;
@@ -550,7 +567,8 @@ const SkyDome: React.FC = () => {
 };
 
 // ---------------------------------------------------------------- khung chính
-export const ScarecrowStopRaw: React.FC<{ at?: number; probe?: number[] }> = ({ at, probe }) => {
+export const ScarecrowStopRaw: React.FC<{ at?: number; probe?: number[]; zoom?: number }> = ({ at, probe, zoom }) => {
+  ZOOM = zoom ?? 0;
   const assets = useAssets();
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
