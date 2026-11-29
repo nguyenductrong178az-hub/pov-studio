@@ -1,0 +1,74 @@
+{
+  "id": "mile14-c22",
+  "title": "Mile 14 · Tập 1 · C22–C46",
+  "language": "en",
+  "accent": "american",
+  "script": [
+    "script.md"
+  ],
+  "voices": {
+    "ME": "iP95p4xoKVk53GoZ742B",
+    "COLE": "Q4oILuo4P8VeXtE6FMLI",
+    "MARI": "EXAVITQu4vr4xnSDxMaL"
+  },
+  "voices_note": "Giữ giọng cũ: ME Chris, COLE (C17), MARI Sarah.",
+  "avoid_voices": [
+    "EXAVITQu4vr4xnSDxMaL",
+    "GoGUcAZovo4MFeLxJdZd",
+    "Nggzl2QAXh3OijoXD116",
+    "TTyZrDYo6LQowrH8mixJ",
+    "UgBBYS2sOqTuMpoF3BR0",
+    "qSeXEcewz7tA0Q0qk9fH"
+  ],
+  "speakers": {
+    "ME": {
+      "figure": "me",
+      "gender": "male",
+      "age": [
+        "young"
+      ],
+      "persona": "phó cảnh sát trẻ, đêm mưa",
+      "keywords": [
+        "young",
+        "natural"
+      ]
+    },
+    "COLE": {
+      "figure": "cole",
+      "gender": "male",
+      "age": [
+        "middle_aged",
+        "old"
+      ],
+      "persona": "Cole, cảnh sát trưởng ~50, trầm, bình thản đến mức lạnh người",
+      "keywords": [
+        "deep",
+        "calm",
+        "low",
+        "gravelly",
+        "mature",
+        "measured",
+        "warm"
+      ]
+    },
+    "MARI": {
+      "figure": "mari",
+      "gender": "female",
+      "age": [
+        "young"
+      ],
+      "persona": "Mari, trực tổng đài",
+      "keywords": [
+        "clear"
+      ]
+    }
+  },
+  "stt_aliases": {
+    "2:15": "two-fifteen",
+    "215": "two-fifteen",
+    "205": "two-oh-five",
+    "2:05": "two-oh-five",
+    "12": "twelve",
+    "14": "fourteen"
+  }
+}

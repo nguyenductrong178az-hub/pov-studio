@@ -1,0 +1,51 @@
+{
+  "scene": "mile14-c22",
+  "language": "en",
+  "speakers": {
+    "ME": {
+      "figure": "me",
+      "voice_id": "iP95p4xoKVk53GoZ742B",
+      "source": "vorgegeben",
+      "name": "Chris - Charming, Down-to-Earth",
+      "labels": {
+        "gender": "male",
+        "descriptive": "casual",
+        "use_case": "conversational",
+        "accent": "american",
+        "language": "en",
+        "age": "middle_aged"
+      },
+      "persona": "phó cảnh sát trẻ, đêm mưa"
+    },
+    "COLE": {
+      "figure": "cole",
+      "voice_id": "Q4oILuo4P8VeXtE6FMLI",
+      "source": "vorgegeben",
+      "name": "Matthew Schmitz - Old Timer Mountain Man",
+      "labels": {
+        "language": "en",
+        "accent": "american",
+        "use_case": "characters_animation",
+        "age": "old",
+        "descriptive": "rough",
+        "gender": "male"
+      },
+      "persona": "Cole, cảnh sát trưởng ~50, trầm, bình thản đến mức lạnh người"
+    },
+    "MARI": {
+      "figure": "mari",
+      "voice_id": "EXAVITQu4vr4xnSDxMaL",
+      "source": "vorgegeben",
+      "name": "Sarah - Mature, Reassuring, Confident",
+      "labels": {
+        "gender": "female",
+        "descriptive": "professional",
+        "use_case": "entertainment_tv",
+        "accent": "american",
+        "language": "en",
+        "age": "young"
+      },
+      "persona": "Mari, trực tổng đài"
+    }
+  }
+}

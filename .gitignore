@@ -6,3 +6,9 @@ node_modules/
 
 # File render lớn (MP4, ảnh kiểm tra) – không đưa lên git
 out/
+
+# mô hình 3D nặng (bản sao ở /mnt/project-files/mile14/public-mile14 và /mnt/project-files/models); chỉ giữ clip động tác JSON gọn
+public/mile14/*
+!public/mile14/anim/
+public/mile14/anim/*
+!public/mile14/anim/*.json

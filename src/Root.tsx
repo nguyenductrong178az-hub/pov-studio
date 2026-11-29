@@ -15,7 +15,10 @@ import { NextdoorRaw, DURATION_S as ND_DUR } from "./scenes/nextdoor/Scene";
 import { StilFigur, StilGesicht, StilPalette, STIL_IDS } from "./stile/Views";
 import { DURATION_S } from "./scenes/klassenzimmer/timeline";
 import { Mile14OfficeRaw, OFFICE_DURATION_S } from "./scenes/mile14/Office";
-import { Mile14Raw, DURATION_S as M14_DUR, TALK_DURATION_S as M14_TALK, CABIN_DURATION_S as M14_CABIN } from "./scenes/mile14/Scene";
+import { Mile14DriveRaw, DRIVE_DURATION_S, DRIVE2_DURATION_S } from "./scenes/mile14/Drive";
+import { Mile14LotRaw, LOT_DURATION_S, C08C_DURATION_S, ARRIVE_DURATION_S, C15L_DURATION_S, C17_T, C20_T, C21_END, C22_T, NB, C26_T, PH, C29_T, MU, C36_T, TA, C41_T, RA } from "./scenes/mile14/Lot";
+import { CarTest } from "./scenes/mile14/CarTest";
+import { Mile14Raw, WALK_DURATION_S as M14_WALK, DURATION_S as M14_DUR, TALK_DURATION_S as M14_TALK, CABIN_DURATION_S as M14_CABIN } from "./scenes/mile14/Scene";
 
 export const WIDTH = 1920;
 export const HEIGHT = 1080;
@@ -61,8 +64,28 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Mile14-Test-Raw" component={Mile14Raw} durationInFrames={Math.ceil(M14_DUR * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Mile14-C17-Raw" component={Mile14Raw} defaultProps={{ c17: true }} durationInFrames={Math.ceil(3.5 * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Mile14-C17-Talk-Raw" component={Mile14Raw} defaultProps={{ c17: true, talk: true }} durationInFrames={Math.ceil(M14_TALK * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Mile14-C15-Old-Raw" component={Mile14Raw} defaultProps={{ walk: true }} durationInFrames={Math.ceil(M14_WALK * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Mile14-C20-Raw" component={Mile14Raw} defaultProps={{ cabin: true }} durationInFrames={Math.ceil(M14_CABIN * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Mile14-C01-Raw" component={Mile14OfficeRaw} durationInFrames={Math.ceil(OFFICE_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Mile14-C08b-Raw" component={Mile14LotRaw} durationInFrames={Math.ceil(LOT_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Mile14-C08c-Raw" component={Mile14LotRaw} defaultProps={{ c08c: true }} durationInFrames={Math.ceil(C08C_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Mile14-C14b-Raw" component={Mile14LotRaw} defaultProps={{ arr: 0 }} durationInFrames={Math.round(ARRIVE_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Mile14-C14b-Probe" component={Mile14LotRaw} defaultProps={{ arr: 0, probe: [0, 3] }} durationInFrames={120} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Mile14-C15-Raw" component={Mile14LotRaw} defaultProps={{ arr: ARRIVE_DURATION_S }} durationInFrames={Math.round(C15L_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    {/* C17–C19 và C20–C21 trong cùng thế giới arrive với C15 (nối liền, có xe tôi đỗ phía sau) */}
+    <Composition id="Mile14-C17L-Raw" component={Mile14LotRaw} defaultProps={{ arr: C17_T }} durationInFrames={Math.round((C20_T - C17_T) * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Mile14-C20L-Raw" component={Mile14LotRaw} defaultProps={{ arr: C20_T }} durationInFrames={Math.round((C21_END - C20_T) * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Mile14-C41-Raw" component={Mile14LotRaw} defaultProps={{ arr: C41_T }} durationInFrames={Math.round(RA.dur * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Mile14-C36-Raw" component={Mile14LotRaw} defaultProps={{ arr: C36_T }} durationInFrames={Math.round(TA.dur * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Mile14-C29-Raw" component={Mile14LotRaw} defaultProps={{ arr: C29_T }} durationInFrames={Math.round(MU.dur * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Mile14-C26-Raw" component={Mile14LotRaw} defaultProps={{ arr: C26_T }} durationInFrames={Math.round(PH.dur * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Mile14-C22-Raw" component={Mile14LotRaw} defaultProps={{ arr: C22_T }} durationInFrames={Math.round(NB.dur * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Mile14-CarTest" component={CarTest} durationInFrames={24} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Mile14-C08b-Probe" component={Mile14LotRaw} defaultProps={{ probe: [12.1, 12.3, 12.5] }} durationInFrames={24} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Mile14-C09-Raw" component={Mile14DriveRaw} durationInFrames={Math.ceil(DRIVE_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Mile14-C13-Raw" component={Mile14DriveRaw} defaultProps={{ part2: true }} durationInFrames={Math.ceil(DRIVE2_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Mile14-C13-Probe" component={Mile14DriveRaw} defaultProps={{ part2: true, debug: true }} durationInFrames={Math.ceil(DRIVE2_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Mile14-C09-Probe" component={Mile14DriveRaw} defaultProps={{ debug: true }} durationInFrames={Math.ceil(DRIVE_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Still id="Mile14-C01" component={Mile14OfficeRaw} defaultProps={{ at: 0.3 }} width={WIDTH} height={HEIGHT} />
     <Still id="Mile14-C17" component={Mile14Raw} defaultProps={{ at: 2.2, c17: true }} width={WIDTH} height={HEIGHT} />
     <Still id="Mile14-Probe" component={Mile14Raw} defaultProps={{ at: 1.0 }} width={WIDTH} height={HEIGHT} />

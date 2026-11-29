@@ -115,7 +115,7 @@ const CameraRig: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // ---------------------------------------------------------------- tải nhân vật (tay)
-const useRemy = (path = "mile14/idle.fbx") => {
+export const useRemy = (path = "mile14/idle.fbx") => {
   const [obj, setObj] = useState<THREE.Group | null>(null);
   const [handle] = useState(() => delayRender("Remy FBX", { timeoutInMilliseconds: 300000 }));
   useEffect(() => {
@@ -129,9 +129,9 @@ const useRemy = (path = "mile14/idle.fbx") => {
 
 // ---------------------------------------------------------------- IK
 const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q = new THREE.Quaternion(), _qp = new THREE.Quaternion();
-const wpos = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());
+export const wpos = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());
 // xoay xương B (quanh gốc của nó) sao cho xương con C chỉ về điểm X (toạ độ thế giới)
-const aim = (B: THREE.Object3D, C: THREE.Object3D, X: THREE.Vector3) => {
+export const aim = (B: THREE.Object3D, C: THREE.Object3D, X: THREE.Vector3) => {
   B.updateWorldMatrix(true, true);
   const bw = wpos(B);
   _v1.copy(wpos(C)).sub(bw).normalize();
@@ -159,8 +159,8 @@ const twistTo = (B: THREE.Object3D, C: THREE.Object3D, nLocal: THREE.Vector3, wa
   B.quaternion.copy(_qp.invert().multiply(qw));
   B.updateWorldMatrix(false, true);
 };
-type Arm = { arm: THREE.Bone; fore: THREE.Bone; hand: THREE.Bone; mid: THREE.Bone; palmLocal: THREE.Vector3; fingers: THREE.Bone[][]; thumb: THREE.Bone[] };
-const solveArm = (A: Arm, target: THREE.Vector3, pole: THREE.Vector3, fingerDir: THREE.Vector3, palmWant: THREE.Vector3, maxBend = Infinity) => {
+export type Arm = { arm: THREE.Bone; fore: THREE.Bone; hand: THREE.Bone; mid: THREE.Bone; palmLocal: THREE.Vector3; fingers: THREE.Bone[][]; thumb: THREE.Bone[] };
+export const solveArm = (A: Arm, target: THREE.Vector3, pole: THREE.Vector3, fingerDir: THREE.Vector3, palmWant: THREE.Vector3, maxBend = Infinity) => {
   const S = wpos(A.arm), E0 = wpos(A.fore), W0 = wpos(A.hand);
   const a = S.distanceTo(E0), b = E0.distanceTo(W0);
   const dvec = target.clone().sub(S);
@@ -185,7 +185,7 @@ const solveArm = (A: Arm, target: THREE.Vector3, pole: THREE.Vector3, fingerDir:
   twistTo(A.hand, A.mid, A.palmLocal, palmWant);
 };
 // nắm tay: g = 0 duỗi … 1 nắm chặt (trục gập của ngón Mixamo: x cục bộ)
-const grip = (A: Arm, g: number, thumbG: number, sign: number, per: number[] = [1, 1, 1, 1], thumbSign = sign) => {
+export const grip = (A: Arm, g: number, thumbG: number, sign: number, per: number[] = [1, 1, 1, 1], thumbSign = sign) => {
   A.fingers.forEach((chain, i) =>
     chain.forEach((b, j) => {
       b.rotateX(sign * g * per[i] * (j === 0 ? 0.85 : 1.05) * (1 + i * 0.05));
@@ -197,7 +197,7 @@ let LSIGN: [number, number] = [1, 1]; // dấu gập ngón / ngón cái của TA
 // Khép ngón cái vào trong lòng bàn tay để chụm với đầu ngón trỏ
 // dấu xoay ngón cái [Y của Thumb1, X của Thumb1, Z của Thumb2-3]
 let THUMB_SIGNS: [number, number, number] = [1, -1, 1]; // chọn sau khi thử 8 tổ hợp (V6)
-const thumbCurl = (A: Arm, thumbG: number, sign: number) => {
+export const thumbCurl = (A: Arm, thumbG: number, sign: number) => {
   const [sy, sx, sz] = THUMB_SIGNS;
   A.thumb.forEach((b, j) => {
     if (j === 0) {
@@ -462,7 +462,10 @@ const useRainGlass = (t: number) => {
   return tex;
 };
 
-const Room: React.FC<{ t: number }> = ({ t }) => {
+// exit: góc mở cửa bãi đỗ (rad, mở RA NGOÀI về phía -x) – dùng cho clip ra xe (Lot.tsx). Khi có exit: tường trái chừa ô cửa,
+// cánh cửa có bản lề thật, không vẽ bãi đỗ/xe giả ngoài cửa sổ (Lot.tsx dựng bãi đỗ thật).
+export const EXIT_DOOR = { x: -1.2, z0: 0.52, z1: 1.48, h: 2.05, hingeX: -1.245, leafW: 0.94, barZ: 1.12, barY: 1.0 };
+export const Room: React.FC<{ t: number; exit?: number }> = ({ t, exit }) => {
   const T = useTex();
   const glass = useRainGlass(t);
   const wallM = useMemo(() => new THREE.MeshStandardMaterial({ map: T.wall, roughness: 0.92 }), [T]);
@@ -479,9 +482,16 @@ const Room: React.FC<{ t: number }> = ({ t }) => {
       <mesh position={[3.8, 1.35, 0]} rotation={[0, -Math.PI / 2, 0]} material={wallM}><planeGeometry args={[4, 2.7]} /></mesh>
       <mesh position={[1.3, 1.35, 2]} rotation={[0, Math.PI, 0]} material={wallM}><planeGeometry args={[5, 2.7]} /></mesh>
       {/* tường trái có cửa sổ (y 0.95–2.05, z -0.2…-1.3) */}
-      <mesh position={[-1.2, 0.475, 0.25]} rotation={[0, Math.PI / 2, 0]} material={wallM}><planeGeometry args={[3.5, 0.95]} /></mesh>
+      {exit === undefined ? <>
+        <mesh position={[-1.2, 0.475, 0.25]} rotation={[0, Math.PI / 2, 0]} material={wallM}><planeGeometry args={[3.5, 0.95]} /></mesh>
+        <mesh position={[-1.2, 1.5, 0.9]} rotation={[0, Math.PI / 2, 0]} material={wallM}><planeGeometry args={[2.2, 1.1]} /></mesh>
+      </> : <>
+        {/* chừa ô cửa z 0.52…1.48, cao 2.05 */}
+        <mesh position={[-1.2, 0.475, -0.49]} rotation={[0, Math.PI / 2, 0]} material={wallM}><planeGeometry args={[2.02, 0.95]} /></mesh>
+        <mesh position={[-1.2, 1.5, 0.16]} rotation={[0, Math.PI / 2, 0]} material={wallM}><planeGeometry args={[0.72, 1.1]} /></mesh>
+        <mesh position={[-1.2, 1.025, 1.74]} rotation={[0, Math.PI / 2, 0]} material={wallM}><planeGeometry args={[0.52, 2.05]} /></mesh>
+      </>}
       <mesh position={[-1.2, 2.375, 0.25]} rotation={[0, Math.PI / 2, 0]} material={wallM}><planeGeometry args={[3.5, 0.65]} /></mesh>
-      <mesh position={[-1.2, 1.5, 0.9]} rotation={[0, Math.PI / 2, 0]} material={wallM}><planeGeometry args={[2.2, 1.1]} /></mesh>
       <mesh position={[-1.2, 1.5, -1.4]} rotation={[0, Math.PI / 2, 0]} material={wallM}><planeGeometry args={[0.2, 1.1]} /></mesh>
       {/* khung cửa sổ nhôm + kính có mưa */}
       {([[0, 0.95, -0.75, 1.1, 0.05], [0, 2.05, -0.75, 1.1, 0.05], [0, 1.5, -0.2, 0.05, 1.1], [0, 1.5, -1.3, 0.05, 1.1], [0, 1.5, -0.75, 0.035, 1.1]] as number[][]).map(([, y, z, w, h], i) => (
@@ -491,6 +501,7 @@ const Room: React.FC<{ t: number }> = ({ t }) => {
         <planeGeometry args={[1.1, 1.1]} />
         <meshPhysicalMaterial map={glass} transparent roughness={0.05} clearcoat={1} color="#ffffff" opacity={1} depthWrite={false} />
       </mesh>
+      {exit === undefined && <>
       {/* ngoài cửa sổ: bãi đỗ ướt, đèn đường natri, xe tuần tra */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-8, -0.3, -1]}><planeGeometry args={[14, 14]} /><meshPhysicalMaterial color="#0d0e10" roughness={0.12} clearcoat={1} /></mesh>
       <group position={[-6.5, -0.3, -3.2]}>
@@ -505,6 +516,7 @@ const Room: React.FC<{ t: number }> = ({ t }) => {
         <mesh position={[0, 1.58, -0.2]}><boxGeometry args={[1.2, 0.1, 0.25]} /><meshStandardMaterial color="#3a0c0c" /></mesh>
       </group>
       <OutsideRain t={t} />
+      </>}
       {/* đồng hồ treo tường 2:15 */}
       <group position={[0.38, 1.52, -1.48]}>
         <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.165, 0.165, 0.04, 48]} /><meshStandardMaterial color="#1d1d1f" metalness={0.3} roughness={0.5} /></mesh>
@@ -544,6 +556,7 @@ const Room: React.FC<{ t: number }> = ({ t }) => {
       <mesh position={[MARI_X + 0.05, 0.24, MARI_Z]} material={metal}><cylinderGeometry args={[0.03, 0.03, 0.4, 10]} /></mesh>
       <MapScreen t={t} />
       <pointLight position={[1.8, 2.3, -0.1]} color="#ffd9a8" intensity={1.6} distance={5} decay={2} />
+      {exit === undefined ? <>
       {/* cửa bãi đỗ xe trên tường trái, phía sau ghế TÔI */}
       <group position={[-1.19, 0, 1.0]}>
         <mesh position={[0, 1.03, 0]}><boxGeometry args={[0.07, 2.08, 1.04]} /><meshStandardMaterial color="#25282b" roughness={0.6} /></mesh>
@@ -553,6 +566,7 @@ const Room: React.FC<{ t: number }> = ({ t }) => {
         <mesh position={[0.05, 2.2, 0]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[0.34, 0.14]} /><meshBasicMaterial color="#e0301f" toneMapped={false} /></mesh>
         <pointLight position={[0.5, 1.4, 0]} color="#ff9e45" intensity={1.2} distance={2.5} decay={2} />
       </group>
+      </> : <ExitDoor angle={exit} />}
       {/* đèn bàn: tay đèn, chao, ánh vàng */}
       <DeskLamp />
       {/* đồ trên bàn: cốc cà phê, chùm chìa khoá, khay giấy */}
@@ -563,6 +577,32 @@ const Room: React.FC<{ t: number }> = ({ t }) => {
       </group>
       <mesh position={[-0.42, DESK.y + 0.02, -0.88]} rotation={[0, deg(8), 0]}><boxGeometry args={[0.24, 0.04, 0.32]} /><meshStandardMaterial color="#222426" roughness={0.6} /></mesh>
       <mesh position={[-0.42, DESK.y + 0.045, -0.88]} rotation={[-Math.PI / 2, 0, deg(8)]}><planeGeometry args={[0.21, 0.29]} /><meshStandardMaterial color="#cfcbc0" roughness={0.9} /></mesh>
+    </group>
+  );
+};
+
+// cửa thép bãi đỗ, bản lề ở mép z0 (mặt ngoài tường), mở ra ngoài; thanh đẩy ngang phía trong
+const ExitDoor: React.FC<{ angle: number }> = ({ angle }) => {
+  const D = EXIT_DOOR, w = D.z1 - D.z0;
+  const exitTex = useMemo(() => canvasTex(256, 104, (c) => { c.fillStyle = "#e0301f"; c.fillRect(0, 0, 256, 104); c.fillStyle = "#fff4e8"; c.font = "bold 70px 'DejaVu Sans'"; c.textAlign = "center"; c.fillText("EXIT", 128, 78); }), []);
+  const frame = <meshStandardMaterial color="#25282b" roughness={0.6} />;
+  return (
+    <group>
+      {/* khung cửa (ô tường dày 8 cm) */}
+      {[D.z0 - 0.03, D.z1 + 0.03].map((z) => <mesh key={z} position={[D.x - 0.04, D.h / 2, z]}><boxGeometry args={[0.1, D.h, 0.06]} />{frame}</mesh>)}
+      <mesh position={[D.x - 0.04, D.h + 0.03, (D.z0 + D.z1) / 2]}><boxGeometry args={[0.1, 0.06, w + 0.12]} />{frame}</mesh>
+      <group position={[D.hingeX, 0, D.z0 + 0.01]} rotation={[0, -angle, 0]}>
+        <mesh position={[0.0225, 1.02, D.leafW / 2]}><boxGeometry args={[0.045, 2.02, D.leafW]} /><meshStandardMaterial color="#4a5058" roughness={0.5} metalness={0.4} /></mesh>
+        {/* ô kính hẹp có lưới */}
+        <mesh position={[0.0225, 1.5, D.leafW / 2]}><boxGeometry args={[0.05, 0.5, 0.2]} /><meshPhysicalMaterial color="#1a1410" roughness={0.1} transparent opacity={0.45} depthWrite={false} /></mesh>
+        {/* thanh đẩy ngang (mặt trong) */}
+        <mesh position={[0.075, D.barY, D.barZ - D.z0]}><boxGeometry args={[0.035, 0.05, 0.62]} /><meshStandardMaterial color="#c9ccd0" metalness={1} roughness={0.3} /></mesh>
+        {[D.barZ - D.z0 - 0.3, D.barZ - D.z0 + 0.3].map((z) => <mesh key={z} position={[0.06, D.barY, z]}><boxGeometry args={[0.04, 0.09, 0.05]} /><meshStandardMaterial color="#9a9da2" metalness={1} roughness={0.35} /></mesh>)}
+        {/* tay nắm kéo phía ngoài */}
+        <mesh position={[-0.03, 1.0, D.leafW - 0.1]}><boxGeometry args={[0.03, 0.22, 0.03]} /><meshStandardMaterial color="#9a9da2" metalness={1} roughness={0.35} /></mesh>
+      </group>
+      <mesh position={[D.x + 0.05, 2.22, 1.0]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[0.34, 0.14]} /><meshBasicMaterial map={exitTex} toneMapped={false} /></mesh>
+      <pointLight position={[-0.69, 1.4, 1.0]} color="#ff9e45" intensity={1.2} distance={2.5} decay={2} />
     </group>
   );
 };

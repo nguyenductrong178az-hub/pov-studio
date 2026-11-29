@@ -261,6 +261,26 @@ Code: `src/cast/cast.ts` (Daten), `src/cast/Figure.tsx` (Baukasten). Render: `np
 - **25.11.2026, Midnight bản 1:** tay phải cầm điện thoại ở gần mọi khung hình, hai ống tay áo luôn chĩa vào → đã sửa theo mục "Quy tắc tư thế tay POV".
 - **25.11.2026:** tiến trình render nền bị chết mỗi khi phiên cloud kết nối lại → luôn render theo từng đoạn 300 khung, có thể làm tiếp (`scripts/build-nextdoor-chunked.sh`, biến `RANGE=lo-hi` để chạy một cụm), tách tiến trình bằng double-fork, và ghi file cuối ra `.part.mp4` rồi mới đổi tên (một file mp4 bị ngắt giữa chừng sẽ thiếu moov atom).
 
+- **29.11.2026, Mile 14 C22: cửa bán tải mở ra bị trong suốt / mất mặt** (car.fbx chỉ có một lớp vỏ ngoài, FrontSide → nhìn từ khe cửa thấy mặt sau bị cull). **Quy tắc bắt buộc:** mọi vật rắn (cửa, thân xe, tường, bàn, tay nắm, đồ cầm tay) phải đặc hoàn toàn (`transparent: false`, `opacity: 1`, `depthWrite: true`) và tấm mỏng/panel dùng `THREE.DoubleSide`; chỉ kính/đèn tách mesh hoặc vật liệu riêng mới được trong suốt. Không dùng scale âm trên mesh/group vật lý khi chưa xử lý pháp tuyến; luôn kiểm tra `visible === true` trước khi chốt cảnh. Trong code: gọi `solidify(root, keep)` (`src/scenes/mile14/Scene.tsx`) cho mọi mô hình nạp từ FBX; hàm cảnh báo `SOLID:` khi gặp scale âm hoặc mesh bị ẩn.
+
+## Bài học Mile 14 tập 1 (29.11.2026) – áp dụng cho mọi video sau
+### Nhân vật 3D (Mixamo)
+- **Nhân vật phụ cử động bằng động tác Mixamo thật** (cùng nhân vật/bộ xương, FBX, 30 fps, đi lại thì "In Place"). Chuyển clip gọn bằng `scripts/mile14_cole_clips.mjs` → `public/mile14/anim/*.json` (bỏ dời gốc, có thể lật trái↔phải), trộn theo trọng số (`setColeMix`/`coleMix` trong `src/scenes/mile14/`). **IK chỉ bật khi tay phải trúng một vật** (điện thoại, cổ tay, nút radio), không dùng IK để tạo cả tư thế.
+- **Lỗi "áo rách" (đừng lặp lại):** trong FBX Mixamo, áo/quần có bộ xương trùng tên, bản `Hips` trùng là CON của `Hips` chính → khi đồng bộ xương, bản Hips trùng phải giữ identity (không chép phép xoay, không chép vị trí), nếu không hông áo xoay gấp đôi.
+- Da thân nằm sát dưới áo: đẩy lùi ~1 cm vào trong (`hideSkinUnderClothes`), không xoá tam giác (mép cổ áo răng cưa).
+- Nhân vật không có xương mặt: cảm xúc phải thể hiện bằng thân, tay, đầu và ánh sáng.
+### Vật cầm đọc & góc máy
+- Sổ/giấy cần đọc: cách mắt ~0,4–0,45 m, lệch trái, nằm trên dòng phụ đề, nghiêng ~12° về phía mắt; đèn pin rọi dòng chữ ~30 %, không chĩa vào ống kính.
+- Tay không xuyên cửa/kính/thân xe; muốn với vào xe thì mở cửa hoặc với qua ô kính đã mở.
+- Nhân vật đứng cách camera ≥ 0,8 m khi nói chuyện (gần hơn thì đầu bị cắt và đèn rọi gắt).
+### Đăng bài (mẫu chủ kênh duyệt)
+- **Ảnh bìa:** dựng riêng (không lấy khung trong video), một người sát camera phản ứng mạnh, cao trào ở phía sau, 1/3 trên để trống cho chữ; tiêu đề 2–5 từ tiếng Anh + "PART n" màu trắng, đọc được ở 300 px.
+- **Chú thích:** ngôi thứ nhất, có "…", 1–2 emoji, 5 hashtag.
+- **Tiêu đề/mô tả/tags:** `scenes/<id>/metadata.md`; mô tả có câu hỏi A/B, mốc chương theo file cuối, dòng "Voices were generated with AI"; nhắc bật nhãn AI.
+### Render trên iMac của chủ kênh (máy cloud quá chậm)
+- Gói 1: mô hình + giọng (ít đổi). Gói 2: mã nguồn (`src scripts scenes locations package*.json tsconfig remotion.config public/fonts public/mile14/anim/*.json` + `scripts/mac/*.command`), dựng lại mỗi lần sửa mã. Gói 3: các đoạn đã duyệt (mp4) để ghép cả tập.
+- Mỗi đoạn có `scripts/mac/RENDER-*.command` (ffmpeg-full có libass, `--gl=angle`, `VOICE_DIR=audio/...`); chủ kênh tải gói vào `~/Downloads/Claude`, iMac giải nén vào `~/pov-studio-render/pov-studio` và render.
+
 ## Kamera und Hände
 - Hände tun immer etwas: Handy, Tür, Geländer. Nie eine erstarrte Hand.
 

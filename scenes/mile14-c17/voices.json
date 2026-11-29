@@ -1,0 +1,37 @@
+{
+  "scene": "mile14-c17",
+  "language": "en",
+  "speakers": {
+    "COLE": {
+      "figure": "cole",
+      "voice_id": "Q4oILuo4P8VeXtE6FMLI",
+      "source": "bibliothek",
+      "library_voice_id": "Q4oILuo4P8VeXtE6FMLI",
+      "public_owner_id": "1bdf478ac5e1a81b0b8423faadde277a29cb25195ed2c86adcb0622464c9b930",
+      "name": "Matthew Schmitz - Warm Mountain Man",
+      "gender": "male",
+      "age": "old",
+      "accent": "american",
+      "language": "en",
+      "descriptive": "rough",
+      "persona": "Cole, cảnh sát trưởng ~50, trầm, bình thản đến mức lạnh người",
+      "score": 26,
+      "preview_url": "https://storage.googleapis.com/eleven-public-prod/database/user/Ebw6aIoLNBYbnP45ZSB5aHxmIAo2/voices/Q4oILuo4P8VeXtE6FMLI/ooZxg3jqjpubgk0Wh32E.mp3"
+    },
+    "ME": {
+      "figure": "me",
+      "voice_id": "iP95p4xoKVk53GoZ742B",
+      "source": "vorgegeben",
+      "name": "Chris - Charming, Down-to-Earth",
+      "labels": {
+        "gender": "male",
+        "descriptive": "casual",
+        "use_case": "conversational",
+        "accent": "american",
+        "language": "en",
+        "age": "middle_aged"
+      },
+      "persona": "phó cảnh sát trẻ, đêm mưa"
+    }
+  }
+}
