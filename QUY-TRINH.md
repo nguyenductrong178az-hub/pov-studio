@@ -86,6 +86,19 @@ Giao tiếp với chủ kênh: **tiếng Việt**. Nhân vật trong video nói:
 
 ---
 
+## 11. Render trên iMac của chủ kênh (từ 29.11.2026)
+- Máy cloud không có GPU (~10 s/khung) → dựng cảnh + ảnh thử trên cloud, render thật trên iMac qua Remote Control (~0,13 s/khung).
+- **Gói 1** `/mnt/project-files/<series>/mac/goi-1-mo-hinh-giong.zip`: mô hình (public/<series>) + giọng (audio/<đoạn>), ít khi đổi.
+- **Gói 2** `goi-2-ma-nguon.zip`: `src scripts scenes locations package*.json tsconfig.json remotion.config.ts public/fonts public/<series>/anim/*.json` + `scripts/mac/*.command`; dựng lại sau mỗi lần sửa mã.
+- **Gói 3**: các đoạn mp4 đã duyệt (để ghép cả tập).
+- Mỗi đoạn một `scripts/mac/RENDER-*.command`: render raw (`--scale=1 --concurrency=1 --gl=angle`), chạy script âm thanh (`VOICE_DIR=audio/...`), fisheye + phụ đề bằng ffmpeg-full (có libass), ghép. Chủ kênh tải gói vào `~/Downloads/Claude`, iMac giải nén vào `~/pov-studio-render/pov-studio`.
+
+## 12. Bắt đầu tập / kịch bản mới
+1. Mở luồng mới, tạo nhánh từ nhánh mới nhất (hiện là `mile14-render-test`), đọc CLAUDE.md (kể cả "Bài học Mile 14 tập 1") và file này.
+2. Kịch bản chi tiết từng giây theo mẫu `/mnt/project-files/mile14/kich-ban-chi-tiet-tap1.md`; nhân vật mới qua turnaround + duyệt; địa điểm có `plan.json` trước khi viết cảnh.
+3. Dùng lại khung: fisheye 0.5x, phụ đề sau fisheye, script âm thanh, pipeline giọng, đèn pin, mưa, xe, nhân vật Mixamo + clip động tác.
+4. Làm từng đoạn, gửi chủ kênh xem rồi mới sang đoạn sau; cuối cùng ảnh bìa, chú thích, metadata theo mẫu trong CLAUDE.md.
+
 ## Bản đồ thư mục
 | Đường dẫn | Nội dung |
 |---|---|
