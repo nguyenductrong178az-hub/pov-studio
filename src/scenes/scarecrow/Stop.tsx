@@ -19,7 +19,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 
 type V3 = [number, number, number];
 export const STOP_FPS = 30;
-export const STOP_DURATION_S = 14.0;
+export const STOP_DURATION_S = 20.6;
 const deg = (d: number) => (d * Math.PI) / 180;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (t: number, a: number, b: number) => { const k = clamp01((t - a) / (b - a)); return k * k * (3 - 2 * k); };
@@ -29,16 +29,25 @@ const VFOV = (2 * Math.atan(Math.tan(deg(RAW_HFOV / 2)) * (9 / 16)) * 180) / Mat
 const P = (x: number, y: number, h = 0): V3 => [x, h, -y]; // plan → cảnh
 
 // ---------------------------------------------------------------- thời gian (s)
+// scripts/scarecrow_p1_assets.py đọc khối này bằng regex (JSON) → giữ dạng "khoá": số
 export const STL = {
-  busGo: 0.0,               // xe buýt đã lăn bánh, cách 40 m
-  waveA: 0.6, waveB: 1.8,   // G01 tay phải vẫy
-  stop: 3.0,                // dừng cạnh nhà chờ
-  lookA: 3.4, lookB: 6.2,   // G02 quay trái 120°
-  stepA: 6.5, stepB: 7.3,   // G03 bước tới cột trạm
-  traceA: 7.2, traceB: 9.0, // ngón tay dò bảng giờ
-  signA: 9.2, signB: 10.3,  // lia sang biển ELLERBY 7
-  phoneA: 10.5, phoneB: 11.4, // G04 rút điện thoại
-  dial: 11.6, ear: 12.3,      // bấm Dad, áp tai trái
+  "dur": 20.6,
+  "waveA": 0.6, "waveB": 2.4,
+  "stop": 3.0,
+  "line1": 3.1,
+  "lookA": 5.7, "lookB": 8.0,
+  "line2": 6.0,
+  "poleA": 8.1, "poleB": 8.9,
+  "stepA": 8.3, "stepB": 9.0,
+  "tap": 9.05,
+  "traceA": 9.05, "traceB": 10.7,
+  "line3": 9.4,
+  "signA": 11.2, "signB": 12.3,
+  "fieldA": 13.0, "fieldB": 14.2,
+  "phoneA": 14.3, "phoneB": 15.2,
+  "line4": 15.35,
+  "dial": 17.5, "ear": 18.2,
+  "ring": 18.5
 };
 
 // ---------------------------------------------------------------- bố cục (theo plan.json)
@@ -65,11 +74,11 @@ const camAt = (t: number) => {
   // yaw plan (độ, 0 = Bắc, 90 = Đông), chỉ quay trái liên tục: 90 → -30 (G02) → -193 (cột trạm, G03) → -313 (biển ELLERBY) → -355 (bù nhìn, G04)
   let yaw = 90 + 3 * Math.sin(t * 1.7) * moving;
   yaw = lerp(yaw, -30, smooth(t, STL.lookA, STL.lookB));
-  yaw = lerp(yaw, -193, smooth(t, 6.2, 7.0));
+  yaw = lerp(yaw, -193, smooth(t, STL.poleA, STL.poleB));
   yaw = lerp(yaw, -313, smooth(t, STL.signA, STL.signB));
-  yaw = lerp(yaw, -355, smooth(t, STL.phoneA + 0.6, STL.ear));
+  yaw = lerp(yaw, -355, smooth(t, STL.fieldA, STL.fieldB));
   let pitch = -2 - bob * 25 + pant * 30;
-  pitch = lerp(pitch, -14, smooth(t, 6.6, 7.2) * (1 - smooth(t, 9.0, 9.6)));
+  pitch = lerp(pitch, -14, smooth(t, STL.poleA + 0.3, STL.poleB + 0.2) * (1 - smooth(t, STL.traceB, STL.traceB + 0.6)));
   pitch = lerp(pitch, -22, smooth(t, STL.phoneA, STL.phoneA + 0.4) * (1 - smooth(t, STL.dial + 0.2, STL.ear)));
   const roll = sway * 50 + 0.5 * Math.sin(t * 1.3) - 4 * smooth(t, STL.dial, STL.ear);
   return { pos: P(x + sway * 0.3, y, 1.65 - bob + pant), yaw: -yaw, pitch, roll };
@@ -374,7 +383,7 @@ const Windmills: React.FC<{ t: number }> = ({ t }) => {
 
 // xe buýt: khối đơn giản (chỉ thấy đuôi từ xa), chạy về Đông, cua phải vào rừng ở x≈58
 const busAt = (t: number) => {
-  const s = 40 + 3 * t + 3.2 * t * t; // m dọc tuyến, tăng tốc
+  const s = 40 + 2 * t + 1.2 * t * t; // m dọc tuyến, tăng tốc; khuất sau khúc cua ~4,5 s
   const x0 = 12 + s; // đầu đuôi xe
   const R = 22, cx = 58;
   if (x0 <= cx) return { x: x0, y: 21.8, yaw: 0 };
@@ -386,7 +395,7 @@ const Bus: React.FC<{ t: number }> = ({ t }) => {
   const body = useMemo(() => solid(new THREE.MeshStandardMaterial({ color: "#d8d4cb", roughness: 0.5, metalness: 0.2 })), []);
   const dark = useMemo(() => solid(new THREE.MeshStandardMaterial({ color: "#1a1c1e", roughness: 0.4 })), []);
   const red = new THREE.Color("#ff2418").multiplyScalar(5);
-  if (t > 6) return null;
+  if (t > 8) return null;
   return (
     <group position={P(b.x, b.y)} rotation={[0, -b.yaw, 0]}>
       {/* thân xe dài 12 m về phía trước (+x) */}

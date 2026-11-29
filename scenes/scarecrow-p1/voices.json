@@ -1,0 +1,14 @@
+{
+  "scene": "scarecrow-p1",
+  "language": "en",
+  "speakers": {
+    "ME": {
+      "figure": "me",
+      "voice_id": "3XOBzXhnDY98yeWQ3GdM",
+      "source": "vorgegeben",
+      "name": null,
+      "labels": null,
+      "persona": "TÔI, 16 tuổi, lỡ xe buýt cuối, sợ dần"
+    }
+  }
+}
