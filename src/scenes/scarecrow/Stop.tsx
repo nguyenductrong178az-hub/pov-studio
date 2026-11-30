@@ -326,7 +326,7 @@ const Lamp: React.FC<{ t: number; src: THREE.Group }> = ({ t, src }) => {
       <primitive object={obj} />
       <mesh position={[head[0], head[1] - 0.02, head[2]]}><boxGeometry args={[0.3, 0.03, 0.5]} /><meshBasicMaterial color={new THREE.Color("#ffb45a").multiplyScalar(2.2 * flick)} toneMapped={false} /></mesh>
       <primitive object={target} />
-      <spotLight position={[head[0], head[1] - 0.08, head[2]]} target={target} color="#ff9e45" intensity={260 * flick} distance={26} angle={deg(64)} penumbra={0.55} decay={1.6} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} />
+      <spotLight position={[head[0], head[1] - 0.08, head[2]]} target={target} color="#ff9e45" intensity={260 * flick} distance={26} angle={deg(64)} penumbra={0.55} decay={1.6} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.02} />
       <pointLight position={[head[0], head[1] - 0.3, head[2]]} color="#ff9a40" intensity={6 * flick} distance={9} decay={2} />
     </group>
   );
@@ -471,10 +471,14 @@ const usePhone = (src: THREE.Group) => useMemo(() => {
 type Pose = { w: THREE.Vector3; f: THREE.Vector3; n: THREE.Vector3; g: number; th: number; per?: number[]; ref: "palm" | "tip" };
 const BodyRig: React.FC<{ t: number; src: THREE.Group; phoneSrc: THREE.Group }> = ({ t, src, phoneSrc }) => {
   const { camera } = useThree();
-  const rig = useMemo<RemyRig>(() => {
+  const rig = useMemo<RemyRig & { skinMats: THREE.MeshPhysicalMaterial[] }>(() => {
     const r = buildRemyRig(src);
     r.r.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) ([] as THREE.Material[]).concat(m.material).forEach((x) => { if (/top/i.test(x.name) || (x as THREE.MeshPhysicalMaterial).color?.getHexString() === "8f8a62") (x as THREE.MeshPhysicalMaterial).color = new THREE.Color("#2a3446"); }); });
-    return r;
+    // tay/da: tối bớt + bỏ bớt sheen, đổ và nhận bóng để bóng tay rõ hơn dưới đèn đường (chủ kênh duyệt 30.11)
+    const skinMats: THREE.MeshPhysicalMaterial[] = [];
+    r.g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.castShadow = true; m.receiveShadow = true;
+      ([] as THREE.Material[]).concat(m.material).forEach((x) => { const pm = x as THREE.MeshPhysicalMaterial; if (/body/i.test(x.name) || pm.sheen > 0) { pm.color = new THREE.Color(0.5, 0.48, 0.46); pm.sheen = 0.05; pm.roughness = 0.78; pm.specularIntensity = 0.25; skinMats.push(pm); } }); });
+    return { ...r, skinMats };
   }, [src]);
   const phone = usePhone(phoneSrc);
   const { r, g, bones, rest, primary, L, R, eyeMid, syncDup } = rig;
@@ -559,6 +563,10 @@ const BodyRig: React.FC<{ t: number; src: THREE.Group; phoneSrc: THREE.Group }> 
   place(R, pR, poleR);
   syncDup();
   g.updateMatrixWorld(true);
+  // da tay: gần đèn đường thì tối bớt để tay không cháy trắng, bóng ngón tay rõ
+  { const hd = P(LAMP.x, LAMP.headY, LAMP.headH); const d = wpos(R.hand).distanceTo(new THREE.Vector3(...hd));
+    const k = Math.min(1, Math.max(0.15, Math.pow(d / 14, 1.6)));
+    rig.skinMats.forEach((m) => { m.color.setRGB(0.5 * k, 0.48 * k, 0.46 * k); m.specularIntensity = 0.25 * k; }); }
   phone.g.visible = phoneOn;
   phone.g.position.copy(PC); phone.g.quaternion.copy(PQ);
   (phone.scr.material as THREE.MeshBasicMaterial).map = t >= STL.dial ? phone.call : phone.home;
