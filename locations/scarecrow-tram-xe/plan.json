@@ -186,7 +186,16 @@
         12.0,
         19.2
       ],
-      "note": "TÔI, 16 tuổi, áo khoác gió, ba lô. Mắt đứng 1,65 m. Điện thoại ở túi trái."
+      "note": "TÔI, 16 tuổi, áo khoác gió, ba lô. Mắt đứng 1,65 m. Điện thoại ở túi phải."
+    },
+    "BU-NHIN": {
+      "figure": "scarecrow",
+      "radius": 0.4,
+      "start": [
+        33.0,
+        78.0
+      ],
+      "note": "Bù nhìn cao 3 m (scarecrow.glb). P1–P2 bìa rừng (33,78), P3 giữa đồng (31,55), P4 sát mương (34,6;27,3), P5 qua đường tới cột đèn."
     }
   },
   "paths": [
@@ -262,6 +271,64 @@
         ]
       ],
       "note": "Cất điện thoại, vòng ngoài vách kính Tây (x 28,43), vào trước ghế, quay lại ngồi nhìn Bắc. Ngồi xuống: từ (30.3,16.6) hạ người lên ghế (30.3,16.05), không tính là đường đi."
+    },
+    {
+      "id": "lui-ra-sau",
+      "who": "ICH",
+      "lines": "G19 (Phần 5)",
+      "time": "P5 13,2–19,0 s",
+      "t0": 13.2,
+      "t1": 19.0,
+      "points": [
+        [
+          30.3,
+          16.36
+        ],
+        [
+          29.4,
+          17.1
+        ],
+        [
+          28.4,
+          17.2
+        ],
+        [
+          27.85,
+          16.5
+        ],
+        [
+          27.8,
+          15.75
+        ],
+        [
+          27.45,
+          15.2
+        ]
+      ],
+      "note": "Lùi 5 bước, mắt vẫn nhìn con bù nhìn; vòng ngoài vách kính Tây (x 28,43), rồi nằm sấp tại (27,35; 15,05), nhìn qua vách kính hông."
+    },
+    {
+      "id": "bu-nhin-qua-duong",
+      "who": "BU-NHIN",
+      "lines": "G19–G20 (Phần 5)",
+      "time": "P5 16,2–26,6 s",
+      "t0": 16.2,
+      "t1": 26.6,
+      "points": [
+        [
+          34.6,
+          27.3
+        ],
+        [
+          34.5,
+          26.4
+        ],
+        [
+          33.7,
+          19.9
+        ]
+      ],
+      "note": "Bước xuống mặt đường ở bước 3, rồi băng qua đường về phía cột đèn, tay kéo lê."
     }
   ],
   "cameras": [
