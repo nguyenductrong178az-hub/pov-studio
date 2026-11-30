@@ -1,0 +1,22 @@
+{
+  "scene": "scarecrow-p3",
+  "language": "en",
+  "speakers": {
+    "ME": {
+      "figure": "me",
+      "voice_id": "3XOBzXhnDY98yeWQ3GdM",
+      "source": "vorgegeben",
+      "name": "Brayden - Conversational Older Teen",
+      "labels": {
+        "use_case": "conversational",
+        "age": "young",
+        "descriptive": "casual",
+        "gender": "male",
+        "accent": "american",
+        "language": "en",
+        "locale": "en-US"
+      },
+      "persona": "TÔI, 16 tuổi, lỡ xe buýt cuối, sợ dần"
+    }
+  }
+}

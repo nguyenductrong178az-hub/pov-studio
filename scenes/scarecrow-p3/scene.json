@@ -1,0 +1,40 @@
+{
+  "id": "scarecrow-p3",
+  "title": "Ghost Scarecrow · Tập 1 · Phần 3 (G08–G10)",
+  "language": "en",
+  "accent": "american",
+  "script": [
+    "script.md"
+  ],
+  "voices": {
+    "ME": "3XOBzXhnDY98yeWQ3GdM",
+    "DAD": "6pVydnYcVtMsrrSeUKs6"
+  },
+  "voices_note": "ME: Brayden (thiếu niên Mỹ, giọng trầm) – TÔI 16 tuổi, thì thầm trong đầu. DAD: Richard (trung niên Mỹ, 'đủ lớn để có con tuổi teen') – dùng từ Phần 2.",
+  "speakers": {
+    "ME": {
+      "figure": "me",
+      "gender": "male",
+      "age": [
+        "young"
+      ],
+      "persona": "TÔI, 16 tuổi, lỡ xe buýt cuối, sợ dần",
+      "keywords": [
+        "teen",
+        "young"
+      ]
+    },
+    "DAD": {
+      "figure": "dad",
+      "gender": "male",
+      "age": [
+        "middle_aged"
+      ],
+      "persona": "bố, cáu nhưng thương con",
+      "keywords": [
+        "father",
+        "warm"
+      ]
+    }
+  }
+}

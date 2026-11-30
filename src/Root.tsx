@@ -17,7 +17,7 @@ import { DURATION_S } from "./scenes/klassenzimmer/timeline";
 import { Mile14OfficeRaw, OFFICE_DURATION_S } from "./scenes/mile14/Office";
 import { Mile14DriveRaw, DRIVE_DURATION_S, DRIVE2_DURATION_S } from "./scenes/mile14/Drive";
 import { Mile14LotRaw, LOT_DURATION_S, C08C_DURATION_S, ARRIVE_DURATION_S, C15L_DURATION_S, C17_T, C20_T, C21_END, C22_T, NB, C26_T, PH, C29_T, MU, C36_T, TA, C41_T, RA } from "./scenes/mile14/Lot";
-import { ScarecrowStopRaw, STOP_DURATION_S, P2_DURATION_S } from "./scenes/scarecrow/Stop";
+import { ScarecrowStopRaw, STOP_DURATION_S, P2_DURATION_S, P3_DURATION_S } from "./scenes/scarecrow/Stop";
 import { CarTest } from "./scenes/mile14/CarTest";
 import { Mile14Raw, WALK_DURATION_S as M14_WALK, DURATION_S as M14_DUR, TALK_DURATION_S as M14_TALK, CABIN_DURATION_S as M14_CABIN } from "./scenes/mile14/Scene";
 
@@ -76,6 +76,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Scarecrow-P1-Probe" component={ScarecrowStopRaw} defaultProps={{ probe: [1.5, 4.0, 7.0, 10.3, 11.8, 16.0, 17.6, 20.4] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Scarecrow-P2-Raw" component={ScarecrowStopRaw} defaultProps={{ part: 2 }} durationInFrames={Math.round(P2_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Scarecrow-P2-Probe" component={ScarecrowStopRaw} defaultProps={{ part: 2, probe: [0.0, 5.0, 11.5, 19.9, 22.3, 24.1, 25.6, 27.0, 30.0] }} durationInFrames={36} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Scarecrow-P3-Raw" component={ScarecrowStopRaw} defaultProps={{ part: 3 }} durationInFrames={Math.round(P3_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Scarecrow-P3-Probe" component={ScarecrowStopRaw} defaultProps={{ part: 3, probe: [0.0, 1.2, 2.6, 4.6, 6.9, 7.7, 8.6, 9.6, 12.6, 13.4, 16.0, 20.45] }} durationInFrames={48} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Mile14-C14b-Probe" component={Mile14LotRaw} defaultProps={{ arr: 0, probe: [0, 3] }} durationInFrames={120} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Mile14-C15-Raw" component={Mile14LotRaw} defaultProps={{ arr: ARRIVE_DURATION_S }} durationInFrames={Math.round(C15L_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     {/* C17–C19 và C20–C21 trong cùng thế giới arrive với C15 (nối liền, có xe tôi đỗ phía sau) */}

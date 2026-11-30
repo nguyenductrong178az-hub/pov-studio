@@ -73,6 +73,45 @@ export const STL2 = {
   "line6": 28.9
 };
 export const P2_DURATION_S = 32.6;
+
+// Phần 3 (G08–G10): xe thứ nhất ra từ khúc cua Đông, đèn pha quét ngang cánh đồng, vụt qua làm chói mắt → bù nhìn đã ra giữa đồng.
+// scripts/scarecrow_p3_assets.py đọc khối này.
+export const STL3 = {
+  "dur": 21.3,
+  "line1": 0.8,
+  "glanceA": 0.3, "glanceB": 1.4,
+  "sweepA": 1.5, "sweepB": 3.0,
+  "standA": 3.2, "standB": 3.8,
+  "line2": 3.9,
+  "waveA": 4.0, "waveB": 6.3,
+  "trackA": 4.0, "trackB": 4.8,
+  "arcEnd": 6.7,
+  "pass": 8.2,
+  "glareA": 7.4, "glareB": 8.4,
+  "move": 7.95,
+  "adaptA": 8.3, "adaptB": 9.8,
+  "line3": 8.95,
+  "backA": 9.3, "backB": 10.3,
+  "sitA": 11.0, "sitB": 11.6,
+  "searchA": 11.8, "searchB": 14.2,
+  "line4": 12.2,
+  "leanA": 15.0, "leanB": 19.0,
+  "line5": 17.2,
+  "flick": 20.4
+};
+export const P3_DURATION_S = 21.3;
+// xe: ra khỏi khúc cua Đông (cùng khúc cua xe buýt khuất ở Phần 1) trên làn Bắc (y 24.9), chạy về Tây
+const CAR3 = { cx: 58, cy: -0.2, R: 25.1, a0: 1.2 };
+const carS3 = (t: number) => t < STL3.arcEnd ? -10 + 6 * t : 30.2 + 6 * (t - STL3.arcEnd) + 8.2 * (t - STL3.arcEnd) ** 2;
+const carAt3 = (t: number) => {
+  const s = carS3(t), arc = CAR3.R * CAR3.a0;
+  if (s < arc) { const a = CAR3.a0 - s / CAR3.R; return { x: CAR3.cx + CAR3.R * Math.sin(a), y: CAR3.cy + CAR3.R * Math.cos(a), hx: -Math.cos(a), hy: Math.sin(a) }; }
+  return { x: CAR3.cx - (s - arc), y: CAR3.cy + CAR3.R, hx: -1, hy: 0 };
+};
+// bù nhìn: 60 m (bìa rừng) → giữa cánh đồng ~39 m, nhảy chỗ lúc mắt bị đèn pha làm chói (Phần 3)
+const scarePos = (t: number): [number, number] => (PART === 3 && t < STL3.move) || PART < 3 ? [SCARECROW_A.x, SCARECROW_A.y] : [31.0, 55.0];
+const glare3 = (t: number) => PART === 3 ? 0.92 * smooth(t, STL3.glareA, STL3.glareA + 0.35) * (1 - smooth(t, STL3.glareB - 0.25, STL3.glareB)) : 0;
+const exposure3 = (t: number) => PART === 3 ? lerp(1, lerp(0.3, 1, smooth(t, STL3.adaptA, STL3.adaptB)), smooth(t, STL3.glareA + 0.3, STL3.adaptA)) : 1;
 let PART = 1;
 
 // ---------------------------------------------------------------- bố cục (theo plan.json)
@@ -80,7 +119,8 @@ const ROAD = { y0: 20.0, y1: 26.5 };
 const SHELTER = { x0: 28.5, x1: 32.5, y0: 15.5, y1: 16.9, h: 2.45 };
 const LAMP = { x: 33.1, y: 17.8, h: 6.5, headY: 20.75, headH: 5.85 }; // StreetLightRegular.fbx: cột 6,5 m, cần vươn 3 m ra đường
 const POLE = { x: 27.5, y: 18.1 };
-const SCARECROW = { x: 33.0, y: 78.0, h: 3.0 }; // bìa rừng (rừng Bắc bắt đầu ở y 86), cách nhà chờ ~60 m
+const SCARECROW = { x: 33.0, y: 78.0, h: 3.0 };
+const SCARECROW_A = SCARECROW; // bìa rừng (rừng Bắc bắt đầu ở y 86), cách nhà chờ ~60 m
 const SIGN = { x: 36.1, y: 26.85 };
 
 // ---------------------------------------------------------------- máy quay
@@ -126,7 +166,28 @@ const camAt2 = (t: number) => {
   const roll = lerp(-4 + 0.5 * Math.sin(t * 1.3), 0.4 * Math.sin(t * 1.1), smooth(t, S.hang, S.lowerB)) + walking * 1.5 * Math.sin(ph);
   return { pos: P(x, y, h), yaw: -yaw, pitch, roll };
 };
-const camAt = (t: number) => PART === 2 ? camAt2(t) : camAt1(t);
+const camAt3 = (t: number) => {
+  const S = STL3;
+  const breath = 0.004 * Math.sin(t * 2.2 + 0.7);
+  const stand = smooth(t, S.standA, S.standB) * (1 - smooth(t, S.sitA, S.sitB));
+  const lean = 0.06 * smooth(t, S.leanA, S.leanB);
+  const x = SEAT.x, y = SEAT.y + 0.3 * stand + lean;
+  const h = lerp(SEAT.eye, 1.55, stand) + breath - 0.02 * Math.exp(-(((t - S.sitB) / 0.09) ** 2));
+  // yaw plan: 3 (bù nhìn) → 92 (đèn pha nhấp nháy sau rặng thông, qua vách kính Đông) → 22 (theo luồng sáng về cánh đồng) → bám theo xe → 3 (bìa rừng) → dò trái/phải → 1 (bù nhìn giữa đồng)
+  let yaw = 3;
+  yaw = lerp(yaw, 62, smooth(t, S.glanceA, S.glanceB));
+  yaw = lerp(yaw, 22, smooth(t, S.sweepA, S.sweepB));
+  const c = carAt3(t); const ey = y; const bearing = (Math.atan2(c.x - x, c.y - ey) * 180) / Math.PI;
+  yaw = lerp(yaw, Math.max(-60, Math.min(95, bearing)), smooth(t, S.trackA, S.trackB) * (1 - smooth(t, S.backA, S.backB)));
+  yaw = lerp(yaw, 3, smooth(t, S.backA, S.backB));
+  const bump = (c: number, w: number) => Math.exp(-(((t - c) / w) ** 2));
+  yaw += -11 * bump(S.searchA + 0.5, 0.45) + 13 * bump(S.searchA + 1.5, 0.5) - 2 * smooth(t, S.searchB - 0.5, S.searchB);
+  let pitch = breath * 40 + 2 * smooth(t, S.backA, S.backB) - 5 * smooth(t, S.searchA + 1.6, S.searchB);
+  pitch -= 2 * stand;
+  const roll = 0.4 * Math.sin(t * 1.1) + 1.5 * stand * Math.sin(t * 3);
+  return { pos: P(x, y, h), yaw: -yaw, pitch, roll };
+};
+const camAt = (t: number) => PART === 3 ? camAt3(t) : PART === 2 ? camAt2(t) : camAt1(t);
 const camAt1 = (t: number) => {
   // G01: chạy 15 m trên lề sỏi (12 → 27), chậm dần, dừng ở 3,0 s
   const run = smooth(t, 0, STL.stop);
@@ -157,7 +218,7 @@ const CameraRig: React.FC<{ t: number }> = ({ t }) => {
   const { camera, gl, scene } = useThree();
   useLayoutEffect(() => {
     gl.toneMapping = THREE.ACESFilmicToneMapping;
-    gl.toneMappingExposure = 1.15;
+    gl.toneMappingExposure = 1.15 * exposure3(t);
     gl.outputColorSpace = THREE.SRGBColorSpace;
     scene.fog = new THREE.FogExp2(0x1a2333, 0.006);
     scene.background = new THREE.Color(0x0a0f18);
@@ -175,7 +236,7 @@ const CameraRig: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // ---------------------------------------------------------------- tài nguyên
-type Assets = { scare: THREE.Group; trees: THREE.BufferGeometry[]; stand: THREE.Group; light: THREE.Group; mill: THREE.Group; body: THREE.Group; phone: THREE.Group };
+type Assets = { scare: THREE.Group; trees: THREE.BufferGeometry[]; stand: THREE.Group; light: THREE.Group; mill: THREE.Group; body: THREE.Group; phone: THREE.Group; car?: THREE.Group };
 const loadFbx = (file: string) => new Promise<THREE.Group>((res, rej) => { let g: THREE.Group | null = null; const mgr = new THREE.LoadingManager(() => res(g!)); mgr.onError = (u) => console.warn("thiếu file", u); new FBXLoader(mgr).load(staticFile(file), (x) => { g = x; }, undefined, rej); });
 const useAssets = () => {
   const [obj, setObj] = useState<Assets | null>(null);
@@ -191,7 +252,8 @@ const useAssets = () => {
       mill.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.material = solid(new THREE.MeshStandardMaterial({ map: mtex, roughness: 0.95, side: THREE.DoubleSide })); });
       const body = await loadFbx("mile14/talk-c.fbx");
       const phone = await loadFbx("scarecrow/phone.fbx");
-      setObj({ scare: g.scene, trees, stand, light, mill, body, phone });
+      const car = PART === 3 ? await loadFbx("scarecrow/car.fbx") : undefined; // xe sedan cũ của Mile 14 (car.fbx), chỉ Phần 3
+      setObj({ scare: g.scene, trees, stand, light, mill, body, phone, car });
     })().catch((e) => { console.error(e); continueRender(handle); });
   }, [handle]);
   useEffect(() => { if (obj) setTimeout(() => continueRender(handle), 1200); }, [obj, handle]);
@@ -386,7 +448,7 @@ const Lamp: React.FC<{ t: number; src: THREE.Group }> = ({ t, src }) => {
     g.position.set(...P(LAMP.x, LAMP.y, 0));
     return g;
   }, [src]);
-  const flick = 1 - 0.06 * (Math.sin(t * 50) > 0.96 ? 1 : 0); // rè rè, chớp rất nhẹ
+  const flick = PART === 3 && t > STL3.flick && t < STL3.flick + 0.15 ? 0.08 : 1 - 0.06 * (Math.sin(t * 50) > 0.96 ? 1 : 0); // rè rè, chớp rất nhẹ; Phần 3: chập chờn tắt 0,15 s
   const head = P(LAMP.x, LAMP.headY, LAMP.headH);
   const target = useMemo(() => { const o = new THREE.Object3D(); o.position.set(...P(LAMP.x - 0.8, 17.6, 0)); return o; }, []);
   return (
@@ -416,14 +478,14 @@ const Moths: React.FC<{ t: number }> = ({ t }) => {
   const head = P(LAMP.x, LAMP.headY, LAMP.headH - 0.15);
   return (
     <group>
-      {Array.from({ length: PART === 2 ? 14 : 9 }, (_, i) => {
+      {Array.from({ length: PART >= 2 ? 14 : 9 }, (_, i) => {
         const a = t * (2.2 + rnd(i) * 2.5) + i * 1.7, r = 0.25 + rnd(i + 4) * 0.45;
         let px = head[0] + Math.cos(a) * r, py = head[1] - 0.1 + Math.sin(a * 1.7) * 0.25, pz = head[2] + Math.sin(a) * r;
         if (PART === 2 && i === 0) { // G06: một con lao thẳng vào kính đèn ("tách") rồi bật ra
           const k = smooth(t, STL2.mothHit - 0.35, STL2.mothHit) * (1 - smooth(t, STL2.mothHit + 0.05, STL2.mothHit + 0.6));
           px = lerp(px, head[0], k); py = lerp(py, head[1] + 0.12, k); pz = lerp(pz, head[2], k);
         }
-        const sz = PART === 2 ? 0.032 : 0.018;
+        const sz = PART >= 2 ? 0.032 : 0.018;
         return <mesh key={i} position={[px, py, pz]}><sphereGeometry args={[sz, 5, 4]} /><meshBasicMaterial color="#e6d6ae" /></mesh>;
       })}
     </group>
@@ -483,6 +545,51 @@ const Bus: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // ---------------------------------------------------------------- bù nhìn (đứng yên ở bìa rừng, tay dang chữ T như bù nhìn thật)
+// xe thứ nhất (Phần 3): car.fbx của Mile 14, sơn lại đỏ sẫm cũ, đèn pha thật + đèn hậu
+const Car3: React.FC<{ t: number; src: THREE.Group }> = ({ t, src }) => {
+  const { g, heads } = useMemo(() => {
+    const c = src.clone(true);
+    const kill: THREE.Object3D[] = [];
+    c.traverse((o) => { if (o.name.startsWith("WGT-") || o.name === "Plane" || (o as THREE.Light).isLight || (o as THREE.Camera).isCamera) kill.push(o); });
+    kill.forEach((o) => o.parent?.remove(o));
+    const glass = new THREE.MeshStandardMaterial({ color: "#0b0e12", roughness: 0.1, metalness: 0.6, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+    c.traverse((o) => {
+      const m = o as THREE.Mesh; if (!m.isMesh) return; m.castShadow = true;
+      m.material = ([] as THREE.Material[]).concat(m.material).map((x) => {
+        const ph = x as THREE.MeshPhongMaterial;
+        if (/glass/i.test(x.name) || ph.opacity < 0.99 || ph.transparent) return glass;
+        const col = ph.color ?? new THREE.Color(0.5, 0.5, 0.5);
+        const lum = 0.3 * col.r + 0.59 * col.g + 0.11 * col.b;
+        return solid(new THREE.MeshStandardMaterial({ color: lum > 0.3 ? "#4a1216" : col.clone().multiplyScalar(0.6), roughness: lum > 0.3 ? 0.45 : 0.8, metalness: lum > 0.3 ? 0.35 : 0.2, side: THREE.DoubleSide }));
+      });
+    });
+    const CAR_LEN = 4.45;
+    c.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(c);
+    c.scale.multiplyScalar(CAR_LEN / bb.getSize(new THREE.Vector3()).z);
+    c.updateMatrixWorld(true);
+    const bb2 = new THREE.Box3().setFromObject(c); const ce = bb2.getCenter(new THREE.Vector3());
+    c.position.sub(new THREE.Vector3(ce.x, bb2.min.y, ce.z));
+    const w = new THREE.Group(); w.add(c); // mũi xe +z cục bộ
+    const lampM = new THREE.MeshBasicMaterial({ color: new THREE.Color("#fff4dc").multiplyScalar(6), toneMapped: false });
+    const tailM = new THREE.MeshBasicMaterial({ color: new THREE.Color("#ff2418").multiplyScalar(4), toneMapped: false });
+    const heads: THREE.SpotLight[] = [];
+    for (const sx of [-0.62, 0.62]) {
+      const l = new THREE.Mesh(new THREE.CircleGeometry(0.11, 16), lampM); l.position.set(sx, 0.72, 2.24); w.add(l);
+      const r = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.12), tailM); r.position.set(sx * 1.05, 0.86, -2.24); r.rotation.y = Math.PI; w.add(r);
+      const sp = new THREE.SpotLight("#fff1d6", 1400, 140, deg(22), 0.5, 1.15); sp.position.set(sx, 0.72, 2.3); sp.target.position.set(sx * 0.6, -1.0, 30); w.add(sp); w.add(sp.target); heads.push(sp);
+    }
+    heads[0].castShadow = true; heads[0].shadow.mapSize.set(1024, 1024); heads[0].shadow.bias = -0.0005;
+    return { g: w, heads };
+  }, [src]);
+  heads.forEach((l) => { l.intensity = 900 * smooth(t, 0, 0.9); });
+  const c = carAt3(t);
+  g.visible = t < 13;
+  g.position.set(...P(c.x, c.y));
+  g.rotation.y = Math.atan2(c.hx, -c.hy); // mũi +z cục bộ → hướng (hx, hy) của sơ đồ (z cảnh = -y)
+  return <primitive object={g} />;
+};
+
 const Scarecrow: React.FC<{ src: THREE.Group; t: number }> = ({ src, t }) => {
   const obj = useMemo(() => {
     const g = SkeletonUtils.clone(src) as THREE.Group; // SkinnedMesh: phải clone cả bộ xương
@@ -517,7 +624,8 @@ const Scarecrow: React.FC<{ src: THREE.Group; t: number }> = ({ src, t }) => {
     return { g, head, q0: head ? head.quaternion.clone() : new THREE.Quaternion() };
   }, [src]);
   // Phần 2 trở đi: đầu nghiêng ~16° về phía cái đèn (sang trái của nó, ngửa nhẹ) — xoay quanh trục thế giới rồi đổi về hệ cục bộ
-  const tilt = PART >= 2 ? smooth(t, STL2.tiltA, STL2.tiltB) : 0;
+  const tilt = PART === 2 ? smooth(t, STL2.tiltA, STL2.tiltB) : PART > 2 ? 1 : 0;
+  { const [sx, sy] = scarePos(t); obj.g.position.set(...P(sx, sy)); }
   // từ Phần 2: bao tải/áo bạc màu dưới trăng → hiện thành hình chữ thập nhợt nhạt trên nền rừng đen (60 m vẫn đọc được)
   obj.g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) (m.material as THREE.MeshStandardMaterial).emissive.setRGB(...((PART >= 2 ? [0.16, 0.16, 0.15] : [0, 0, 0]) as V3)); });
   if (obj.head) {
@@ -590,7 +698,7 @@ const BodyRig: React.FC<{ t: number; src: THREE.Group; phoneSrc: THREE.Group }> 
   const E = new THREE.Vector3(...pos);
   // chạy: tay đánh theo bước (ngoài khung), dừng: buông dọc hông
   const run = PART === 1 && t < STL.stop ? 1 - smooth(t, STL.stop - 0.6, STL.stop) : 0;
-  const sitK = PART === 2 ? smooth(t, STL2.sitA, STL2.sitB) : 0;
+  const sitK = PART === 2 ? smooth(t, STL2.sitA, STL2.sitB) : PART >= 3 ? 1 - smooth(t, STL3.standA, STL3.standB) * (1 - smooth(t, STL3.sitA, STL3.sitB)) : 0;
   const swing = (s: number) => run * 0.22 * Math.sin(t * 2 * Math.PI * 1.3 + (s > 0 ? 0 : Math.PI));
   const restStand = (s: number): Pose => ({ w: E.clone().add(right.clone().multiplyScalar(s * 0.23)).add(down.clone().multiplyScalar(0.8 - run * 0.25)).add(fwd.clone().multiplyScalar(0.04 + swing(s))), f: nrm(down.clone().add(fwd.clone().multiplyScalar(0.2 + run * 0.6))), n: nrm(right.clone().multiplyScalar(-s)), g: 0.35 + run * 0.4, th: 0.2, ref: "palm" });
   const blend = (a: Pose, b: Pose, k: number): Pose => ({ w: a.w.clone().lerp(b.w, k), f: nrm(a.f.clone().lerp(b.f, k)), n: nrm(a.n.clone().lerp(b.n, k)), g: lerp(a.g, b.g, k), th: lerp(a.th, b.th, k), per: (a.per || b.per) ? [0, 1, 2, 3].map((i) => lerp((a.per ?? [1, 1, 1, 1])[i], (b.per ?? [1, 1, 1, 1])[i], k)) : undefined, ref: k > 0.5 ? b.ref : a.ref });
@@ -609,11 +717,12 @@ const BodyRig: React.FC<{ t: number; src: THREE.Group; phoneSrc: THREE.Group }> 
   };
   // ===== TAY PHẢI
   let pR = restP(1);
-  // G01: vẫy theo xe buýt — bàn tay mở, lòng bàn tay hướng ra trước, đưa qua lại
-  if (PART === 1) {
-    const k = smooth(t, STL.waveA, STL.waveA + 0.35) * (1 - smooth(t, STL.waveB - 0.3, STL.waveB));
+  // G01: vẫy theo xe buýt — bàn tay mở, lòng bàn tay hướng ra trước, đưa qua lại (Phần 3: vẫy chiếc xe thứ nhất)
+  if (PART === 1 || PART === 3) {
+    const wA = PART === 3 ? STL3.waveA : STL.waveA, wB = PART === 3 ? STL3.waveB : STL.waveB;
+    const k = smooth(t, wA, wA + 0.35) * (1 - smooth(t, wB - 0.3, wB));
     if (k > 0) {
-      const wv = Math.sin((t - STL.waveA) * 2 * Math.PI * 2.2);
+      const wv = Math.sin((t - wA) * 2 * Math.PI * 2.2);
       const wave: Pose = { w: camRel(0.2 + 0.05 * wv, 0.02, -0.5), f: nrm(camDir(0.15 * wv, 1, -0.25)), n: camDir(0, 0, -1), g: 0.08, th: 0.05, ref: "palm" };
       pR = blend(pR, wave, k);
     }
@@ -636,7 +745,7 @@ const BodyRig: React.FC<{ t: number; src: THREE.Group; phoneSrc: THREE.Group }> 
   const kUp = PART === 2 ? 1 - smooth(t, STL2.pocketA, STL2.pocketB) : smooth(t, STL.phoneA, STL.phoneB);
   const kEar = PART === 2 ? 1 - smooth(t, STL2.lowerA, STL2.lowerB) : smooth(t, STL.dial + 0.25, STL.ear);
   let PC = new THREE.Vector3(), PQ = new THREE.Quaternion();
-  if (kUp > 0) {
+  if (kUp > 0 && PART <= 2) {
     phoneOn = true;
     const pocket = E.clone().add(right.clone().multiplyScalar(0.2)).add(down.clone().multiplyScalar(0.85)).add(fwd.clone().multiplyScalar(0.05));
     const front = camRel(0.05, -0.08, -0.33);
@@ -680,7 +789,8 @@ const BodyRig: React.FC<{ t: number; src: THREE.Group; phoneSrc: THREE.Group }> 
   // da tay: gần đèn đường thì tối bớt để tay không cháy trắng, bóng ngón tay rõ
   { const hd = P(LAMP.x, LAMP.headY, LAMP.headH); const d = wpos(R.hand).distanceTo(new THREE.Vector3(...hd));
     const k = Math.min(1, Math.max(0.15, Math.pow(d / 14, 1.6)));
-    rig.skinMats.forEach((m) => { m.color.setRGB(0.5 * k, 0.48 * k, 0.46 * k); m.specularIntensity = 0.25 * k; }); }
+    const kb = PART >= 3 ? Math.max(0.22, k) : k, cool = PART >= 3 ? 1 + 0.9 * (1 - kb) : 1; // Phần 3: tay giơ cao sát đèn natri → bớt đỏ cam (pha ánh trăng)
+    rig.skinMats.forEach((m) => { m.color.setRGB(0.5 * kb / cool, 0.48 * kb, 0.46 * kb * cool); m.specularIntensity = 0.25 * kb; }); }
   phone.g.visible = phoneOn;
   phone.g.position.copy(PC); phone.g.quaternion.copy(PQ);
   (phone.scr.material as THREE.MeshBasicMaterial).map = PART === 2 ? (t >= STL2.hang ? phone.ended : phone.call) : t >= STL.dial ? phone.call : phone.home;
@@ -725,10 +835,12 @@ export const ScarecrowStopRaw: React.FC<{ at?: number; probe?: number[]; zoom?: 
         <Moths t={t} />
         <Windmills t={t} />
         {PART === 1 && <Bus t={t} />}
+        {PART === 3 && assets.car && <Car3 t={t} src={assets.car} />}
         <Scarecrow src={assets.scare} t={t} />
         <BodyRig t={t} src={assets.body} phoneSrc={assets.phone} />
       </ThreeCanvas>}
       <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 75% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.5) 100%)", pointerEvents: "none" }} />
+      {glare3(t) > 0 && <AbsoluteFill style={{ background: "radial-gradient(circle at 42% 44%, rgba(255,250,236,1) 0%, rgba(255,246,226,.92) 45%, rgba(240,236,220,.8) 100%)", opacity: glare3(t), pointerEvents: "none" }} />}
       <div style={{ position: "absolute", left: 40, top: 30, color: "rgba(255,255,255,.85)", font: "600 34px 'DejaVu Sans Mono', monospace", opacity: PART === 1 && t < 2.0 ? 1 : 0 }}>11:41 PM</div>
     </AbsoluteFill>
   );
