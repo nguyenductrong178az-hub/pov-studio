@@ -1,329 +1,396 @@
 {
- "id": "scarecrow-tram-xe",
- "name": "Ghost Scarecrow · trạm xe buýt Route 47 bên đường hạt, Oregon – 11:41 PM, khô, sương mỏng",
- "units": "mét",
- "size": {
-  "w": 60.0,
-  "d": 40.0,
-  "h": 8.0
- },
- "draw_scale": 22,
- "draw_outside": [
-  0.5,
-  0.5,
-  0.5,
-  2.0
- ],
- "origin": "Góc Tây-Nam vùng sơ đồ, mặt đất = 0. x hướng Đông (chiều xe buýt chạy đi), y hướng Bắc (về phía cánh đồng). Toạ độ cảnh (Stop.tsx): wx = x, wz = -y, wy = cao.",
- "yaw_note": "Yaw: 0° = nhìn Bắc (sang cánh đồng, bù nhìn), 90° = nhìn Đông (theo xe buýt), 180° = nhìn Nam (vào nhà chờ / rừng).",
- "walls": [
-  {
-   "id": "kinh-sau",
-   "name": "Vách kính sau nhà chờ (khung nhôm, kính cường lực đục mờ bụi)",
-   "from": [
-    28.5,
-    15.5
-   ],
-   "to": [
-    32.5,
-    15.5
-   ],
-   "thickness": 0.06,
-   "material": "kính + khung nhôm",
-   "note": "Nhìn qua vách này từ sau nhà chờ (G20) thấy bù nhìn băng qua đường."
+  "id": "scarecrow-tram-xe",
+  "name": "Ghost Scarecrow · trạm xe buýt Route 47 bên đường hạt, Oregon – 11:41 PM, khô, sương mỏng",
+  "units": "mét",
+  "size": {
+    "w": 60.0,
+    "d": 40.0,
+    "h": 8.0
   },
-  {
-   "id": "kinh-tay",
-   "name": "Vách kính hông Tây",
-   "from": [
-    28.5,
-    15.5
-   ],
-   "to": [
-    28.5,
-    16.9
-   ],
-   "thickness": 0.06,
-   "material": "kính + khung nhôm",
-   "note": ""
+  "draw_scale": 22,
+  "draw_outside": [
+    0.5,
+    0.5,
+    0.5,
+    2.0
+  ],
+  "origin": "Góc Tây-Nam vùng sơ đồ, mặt đất = 0. x hướng Đông (chiều xe buýt chạy đi), y hướng Bắc (về phía cánh đồng). Toạ độ cảnh (Stop.tsx): wx = x, wz = -y, wy = cao.",
+  "yaw_note": "Yaw: 0° = nhìn Bắc (sang cánh đồng, bù nhìn), 90° = nhìn Đông (theo xe buýt), 180° = nhìn Nam (vào nhà chờ / rừng).",
+  "walls": [
+    {
+      "id": "kinh-sau",
+      "name": "Vách kính sau nhà chờ (khung nhôm, kính cường lực đục mờ bụi)",
+      "from": [
+        28.5,
+        15.5
+      ],
+      "to": [
+        32.5,
+        15.5
+      ],
+      "thickness": 0.06,
+      "material": "kính + khung nhôm",
+      "note": "Nhìn qua vách này từ sau nhà chờ (G20) thấy bù nhìn băng qua đường."
+    },
+    {
+      "id": "kinh-tay",
+      "name": "Vách kính hông Tây",
+      "from": [
+        28.5,
+        15.5
+      ],
+      "to": [
+        28.5,
+        16.9
+      ],
+      "thickness": 0.06,
+      "material": "kính + khung nhôm",
+      "note": ""
+    },
+    {
+      "id": "kinh-dong",
+      "name": "Vách kính hông Đông",
+      "from": [
+        32.5,
+        15.5
+      ],
+      "to": [
+        32.5,
+        16.9
+      ],
+      "thickness": 0.06,
+      "material": "kính + khung nhôm",
+      "note": "Bảng giờ dán phía ngoài cột trạm, không phải trên vách."
+    }
+  ],
+  "doors": [],
+  "windows": [],
+  "stairs": [],
+  "ceiling_objects": [
+    {
+      "id": "mai",
+      "x": 28.4,
+      "y": 15.4,
+      "w": 4.2,
+      "d": 1.8,
+      "h": 2.45,
+      "type": "Mái tôn nhà chờ"
+    }
+  ],
+  "furniture": [
+    {
+      "id": "ghe",
+      "type": "Ghế gỗ dài trong nhà chờ",
+      "x": 29.0,
+      "y": 15.6,
+      "w": 3.0,
+      "d": 0.42,
+      "h": 0.46,
+      "seat": [
+        30.3,
+        15.85
+      ],
+      "note": "TÔI ngồi ở G06–G17 (giữa ghế lệch Đông)."
+    },
+    {
+      "id": "cot-den",
+      "type": "Cột đèn đường natri (ánh cam), cao 6,5 m, cần vươn ra đường",
+      "x": 33.1,
+      "y": 17.8,
+      "w": 0.2,
+      "d": 0.2,
+      "h": 6.5,
+      "note": "Bóng đèn ở (33.1, 19.3, 6.3) – trên lề đường. Thiêu thân bay quanh. Bị bù nhìn ăn ở G22."
+    },
+    {
+      "id": "cot-tram",
+      "type": "Cột biển trạm BENTON COUNTY TRANSIT · Route 47 + bảng giờ",
+      "x": 27.5,
+      "y": 18.1,
+      "w": 0.1,
+      "d": 0.1,
+      "h": 2.6,
+      "note": "Bảng giờ ở mặt Bắc cột, cao 1,35–1,7 m."
+    }
+  ],
+  "outside_objects": [
+    {
+      "id": "duong",
+      "x": 0,
+      "y": 20.0,
+      "w": 60.0,
+      "d": 6.5,
+      "type": "Đường hạt 2 làn nhựa, không vạch giữa, lề sỏi",
+      "h": 0
+    },
+    {
+      "id": "le-nam",
+      "x": 0,
+      "y": 18.5,
+      "w": 60.0,
+      "d": 1.5,
+      "type": "Lề sỏi phía Nam (TÔI chạy trên đây)",
+      "h": 0.05
+    },
+    {
+      "id": "muong",
+      "x": 0,
+      "y": 26.5,
+      "w": 60.0,
+      "d": 1.5,
+      "type": "Mương cạn + bờ cỏ phía Bắc (bù nhìn đứng ở đây G12)",
+      "h": 0
+    },
+    {
+      "id": "canh-dong",
+      "x": 0,
+      "y": 28.0,
+      "w": 60.0,
+      "d": 12.0,
+      "type": "Cánh đồng cỏ khô đã gặt, rộng ~90 m tới bìa rừng",
+      "h": 0.4
+    },
+    {
+      "id": "doc-co",
+      "x": 24.0,
+      "y": 10.5,
+      "w": 14.0,
+      "d": 5.0,
+      "type": "Dốc cỏ + tầm ma sau nhà chờ (chỗ nấp G20)",
+      "h": 0.9
+    },
+    {
+      "id": "rung-nam",
+      "x": 0,
+      "y": 0,
+      "w": 60.0,
+      "d": 10.0,
+      "type": "Rừng thông Douglas phía Nam",
+      "h": 30
+    },
+    {
+      "id": "bien-ellerby",
+      "x": 35.8,
+      "y": 26.8,
+      "w": 0.6,
+      "d": 0.1,
+      "type": "Biển vàng ELLERBY 7 (mũi tên chỉ Đông)",
+      "h": 2.2
+    }
+  ],
+  "characters": {
+    "ICH": {
+      "figure": "pov",
+      "radius": 0.25,
+      "start": [
+        12.0,
+        19.2
+      ],
+      "note": "TÔI, 16 tuổi, áo khoác gió, ba lô. Mắt đứng 1,65 m. Điện thoại ở túi trái."
+    }
   },
-  {
-   "id": "kinh-dong",
-   "name": "Vách kính hông Đông",
-   "from": [
-    32.5,
-    15.5
-   ],
-   "to": [
-    32.5,
-    16.9
-   ],
-   "thickness": 0.06,
-   "material": "kính + khung nhôm",
-   "note": "Bảng giờ dán phía ngoài cột trạm, không phải trên vách."
-  }
- ],
- "doors": [],
- "windows": [],
- "stairs": [],
- "ceiling_objects": [
-  {
-   "id": "mai",
-   "x": 28.4,
-   "y": 15.4,
-   "w": 4.2,
-   "d": 1.8,
-   "h": 2.45,
-   "type": "Mái tôn nhà chờ"
-  }
- ],
- "furniture": [
-  {
-   "id": "ghe",
-   "type": "Ghế gỗ dài trong nhà chờ",
-   "x": 29.0,
-   "y": 15.6,
-   "w": 3.0,
-   "d": 0.42,
-   "h": 0.46,
-   "seat": [
-    30.3,
-    15.85
-   ],
-   "note": "TÔI ngồi ở G06–G17 (giữa ghế lệch Đông)."
+  "paths": [
+    {
+      "id": "chay",
+      "who": "ICH",
+      "lines": "G01",
+      "time": "0,0–3,0 s",
+      "t0": 0.0,
+      "t1": 3.0,
+      "points": [
+        [
+          12.0,
+          19.2
+        ],
+        [
+          20.0,
+          19.15
+        ],
+        [
+          25.5,
+          19.05
+        ],
+        [
+          27.0,
+          18.95
+        ]
+      ],
+      "note": "Chạy trên lề sỏi theo xe buýt, chậm dần, dừng cách cột trạm 0,9 m."
+    },
+    {
+      "id": "toi-bang-gio",
+      "who": "ICH",
+      "lines": "G03",
+      "time": "6,5–7,3 s",
+      "t0": 6.5,
+      "t1": 7.3,
+      "points": [
+        [
+          27.0,
+          18.95
+        ],
+        [
+          27.45,
+          18.5
+        ]
+      ],
+      "note": "Một bước tới cột trạm, đứng cách bảng giờ 0,35 m (tầm với của tay)."
+    },
+    {
+      "id": "vao-nha-cho",
+      "who": "ICH",
+      "lines": "G06 (Phần 2)",
+      "time": "P2 21,4–24,0 s",
+      "t0": 21.4,
+      "t1": 24.0,
+      "points": [
+        [
+          27.45,
+          18.5
+        ],
+        [
+          28.2,
+          18.35
+        ],
+        [
+          29.5,
+          17.3
+        ],
+        [
+          30.3,
+          16.6
+        ]
+      ],
+      "note": "Cất điện thoại, vòng ngoài vách kính Tây (x 28,43), vào trước ghế, quay lại ngồi nhìn Bắc. Ngồi xuống: từ (30.3,16.6) hạ người lên ghế (30.3,16.05), không tính là đường đi."
+    }
+  ],
+  "cameras": [
+    {
+      "id": "A1",
+      "lines": "G01",
+      "time": "0,0–3,0 s",
+      "t0": 0.0,
+      "t1": 3.0,
+      "pos": [
+        12.0,
+        19.2,
+        1.65
+      ],
+      "yaw": [
+        90,
+        90
+      ],
+      "pitch": -2,
+      "fov": 115,
+      "sees": "Lề sỏi, đuôi xe buýt + đèn hậu đỏ phía trước 40 m, khuất sau khúc cua phải vào rừng (x≈58). Bên trái: đường, cánh đồng tối.",
+      "hands": "Tay phải vươn ra vẫy 0,6–1,8 s, rồi buông."
+    },
+    {
+      "id": "A2",
+      "lines": "G02",
+      "time": "3,0–6,5 s",
+      "t0": 3.0,
+      "t1": 6.5,
+      "pos": [
+        27.0,
+        18.95,
+        1.65
+      ],
+      "yaw": [
+        90,
+        -30
+      ],
+      "pitch": 0,
+      "fov": 115,
+      "sees": "Quay trái 120°: đường trống, cánh đồng, bìa rừng xa có bù nhìn nhỏ, 3 cối xay gió đèn đỏ trên đồi Đông Bắc, nhà chờ + cột đèn sau lưng phải.",
+      "hands": "Không tay (chỉ nhìn quanh)."
+    },
+    {
+      "id": "A3",
+      "lines": "G03",
+      "time": "6,5–10,5 s",
+      "t0": 6.5,
+      "t1": 10.5,
+      "pos": [
+        27.45,
+        18.5,
+        1.65
+      ],
+      "yaw": [
+        -150,
+        30
+      ],
+      "pitch": -8,
+      "fov": 115,
+      "sees": "Bảng giờ trên cột trạm (5:12 AM), rồi lia sang biển ELLERBY 7 bên kia đường.",
+      "hands": "Tay phải dò bảng giờ 7,2–9,0 s."
+    },
+    {
+      "id": "A4",
+      "lines": "G04",
+      "time": "10,5–14,0 s",
+      "t0": 10.5,
+      "t1": 14.0,
+      "pos": [
+        27.45,
+        18.5,
+        1.65
+      ],
+      "yaw": [
+        30,
+        5
+      ],
+      "pitch": 0,
+      "fov": 115,
+      "sees": "Cánh đồng + bù nhìn ở bìa rừng giữa khung (đáp án thẻ kết).",
+      "hands": "Tay trái rút điện thoại, bấm Dad, áp tai trái."
+    },
+    {
+      "id": "B1",
+      "lines": "G05",
+      "time": "P2 0–21 s",
+      "t0": 0,
+      "t1": 21,
+      "pos": [
+        27.45,
+        18.5,
+        1.65
+      ],
+      "yaw": [
+        5,
+        25
+      ],
+      "pitch": -24,
+      "fov": 115,
+      "sees": "Lề sỏi khi nghe bố; liếc cánh đồng (bù nhìn bìa rừng).",
+      "hands": "Tay phải cầm điện thoại ở tai, hạ xuống xem 'Call ended', cất túi."
+    },
+    {
+      "id": "B2",
+      "lines": "G06–G07",
+      "time": "P2 24–32,6 s",
+      "t0": 24,
+      "t1": 32.6,
+      "pos": [
+        30.3,
+        16.05,
+        1.2
+      ],
+      "yaw": [
+        37,
+        3
+      ],
+      "pitch": 37,
+      "fov": 115,
+      "sees": "Ngồi ghế: ngẩng lên đèn natri + thiêu thân, rồi nhìn thẳng sang bù nhìn bìa rừng (đầu nghiêng về phía đèn).",
+      "hands": "Không tay trong khung."
+    }
+  ],
+  "moves": [],
+  "outside": {
+    "canh-dong": "Bù nhìn đứng ở bìa rừng Bắc (35, 98), cách nhà chờ ~80 m (rừng bắt đầu y 108); cối xay gió gỗ trên gò (64, 104); tua-bin đèn đỏ trên đồi xa (110–190, 190–215)",
+    "thoi-tiet": "Khô, lạnh 41 °F, sương mỏng sát đất, trăng mờ",
+    "nguoi": "Không ai khác. Xe buýt rời đi Đông."
   },
-  {
-   "id": "cot-den",
-   "type": "Cột đèn đường natri (ánh cam), cao 6,5 m, cần vươn ra đường",
-   "x": 33.1,
-   "y": 17.8,
-   "w": 0.2,
-   "d": 0.2,
-   "h": 6.5,
-   "note": "Bóng đèn ở (33.1, 19.3, 6.3) – trên lề đường. Thiêu thân bay quanh. Bị bù nhìn ăn ở G22."
-  },
-  {
-   "id": "cot-tram",
-   "type": "Cột biển trạm BENTON COUNTY TRANSIT · Route 47 + bảng giờ",
-   "x": 27.5,
-   "y": 18.1,
-   "w": 0.1,
-   "d": 0.1,
-   "h": 2.6,
-   "note": "Bảng giờ ở mặt Bắc cột, cao 1,35–1,7 m."
-  }
- ],
- "outside_objects": [
-  {
-   "id": "duong",
-   "x": 0,
-   "y": 20.0,
-   "w": 60.0,
-   "d": 6.5,
-   "type": "Đường hạt 2 làn nhựa, không vạch giữa, lề sỏi",
-   "h": 0
-  },
-  {
-   "id": "le-nam",
-   "x": 0,
-   "y": 18.5,
-   "w": 60.0,
-   "d": 1.5,
-   "type": "Lề sỏi phía Nam (TÔI chạy trên đây)",
-   "h": 0.05
-  },
-  {
-   "id": "muong",
-   "x": 0,
-   "y": 26.5,
-   "w": 60.0,
-   "d": 1.5,
-   "type": "Mương cạn + bờ cỏ phía Bắc (bù nhìn đứng ở đây G12)",
-   "h": 0
-  },
-  {
-   "id": "canh-dong",
-   "x": 0,
-   "y": 28.0,
-   "w": 60.0,
-   "d": 12.0,
-   "type": "Cánh đồng cỏ khô đã gặt, rộng ~90 m tới bìa rừng",
-   "h": 0.4
-  },
-  {
-   "id": "doc-co",
-   "x": 24.0,
-   "y": 10.5,
-   "w": 14.0,
-   "d": 5.0,
-   "type": "Dốc cỏ + tầm ma sau nhà chờ (chỗ nấp G20)",
-   "h": 0.9
-  },
-  {
-   "id": "rung-nam",
-   "x": 0,
-   "y": 0,
-   "w": 60.0,
-   "d": 10.0,
-   "type": "Rừng thông Douglas phía Nam",
-   "h": 30
-  },
-  {
-   "id": "bien-ellerby",
-   "x": 35.8,
-   "y": 26.8,
-   "w": 0.6,
-   "d": 0.1,
-   "type": "Biển vàng ELLERBY 7 (mũi tên chỉ Đông)",
-   "h": 2.2
-  }
- ],
- "characters": {
-  "ICH": {
-   "figure": "pov",
-   "radius": 0.25,
-   "start": [
-    12.0,
-    19.2
-   ],
-   "note": "TÔI, 16 tuổi, áo khoác gió, ba lô. Mắt đứng 1,65 m. Điện thoại ở túi trái."
-  }
- },
- "paths": [
-  {
-   "id": "chay",
-   "who": "ICH",
-   "lines": "G01",
-   "time": "0,0–3,0 s",
-   "t0": 0.0,
-   "t1": 3.0,
-   "points": [
-    [
-     12.0,
-     19.2
-    ],
-    [
-     20.0,
-     19.15
-    ],
-    [
-     25.5,
-     19.05
-    ],
-    [
-     27.0,
-     18.95
-    ]
-   ],
-   "note": "Chạy trên lề sỏi theo xe buýt, chậm dần, dừng cách cột trạm 0,9 m."
-  },
-  {
-   "id": "toi-bang-gio",
-   "who": "ICH",
-   "lines": "G03",
-   "time": "6,5–7,3 s",
-   "t0": 6.5,
-   "t1": 7.3,
-   "points": [
-    [
-     27.0,
-     18.95
-    ],
-    [
-     27.45,
-     18.5
-    ]
-   ],
-   "note": "Một bước tới cột trạm, đứng cách bảng giờ 0,35 m (tầm với của tay)."
-  }
- ],
- "cameras": [
-  {
-   "id": "A1",
-   "lines": "G01",
-   "time": "0,0–3,0 s",
-   "t0": 0.0,
-   "t1": 3.0,
-   "pos": [
-    12.0,
-    19.2,
-    1.65
-   ],
-   "yaw": [
-    90,
-    90
-   ],
-   "pitch": -2,
-   "fov": 115,
-   "sees": "Lề sỏi, đuôi xe buýt + đèn hậu đỏ phía trước 40 m, khuất sau khúc cua phải vào rừng (x≈58). Bên trái: đường, cánh đồng tối.",
-   "hands": "Tay phải vươn ra vẫy 0,6–1,8 s, rồi buông."
-  },
-  {
-   "id": "A2",
-   "lines": "G02",
-   "time": "3,0–6,5 s",
-   "t0": 3.0,
-   "t1": 6.5,
-   "pos": [
-    27.0,
-    18.95,
-    1.65
-   ],
-   "yaw": [
-    90,
-    -30
-   ],
-   "pitch": 0,
-   "fov": 115,
-   "sees": "Quay trái 120°: đường trống, cánh đồng, bìa rừng xa có bù nhìn nhỏ, 3 cối xay gió đèn đỏ trên đồi Đông Bắc, nhà chờ + cột đèn sau lưng phải.",
-   "hands": "Không tay (chỉ nhìn quanh)."
-  },
-  {
-   "id": "A3",
-   "lines": "G03",
-   "time": "6,5–10,5 s",
-   "t0": 6.5,
-   "t1": 10.5,
-   "pos": [
-    27.45,
-    18.5,
-    1.65
-   ],
-   "yaw": [
-    -150,
-    30
-   ],
-   "pitch": -8,
-   "fov": 115,
-   "sees": "Bảng giờ trên cột trạm (5:12 AM), rồi lia sang biển ELLERBY 7 bên kia đường.",
-   "hands": "Tay phải dò bảng giờ 7,2–9,0 s."
-  },
-  {
-   "id": "A4",
-   "lines": "G04",
-   "time": "10,5–14,0 s",
-   "t0": 10.5,
-   "t1": 14.0,
-   "pos": [
-    27.45,
-    18.5,
-    1.65
-   ],
-   "yaw": [
-    30,
-    5
-   ],
-   "pitch": 0,
-   "fov": 115,
-   "sees": "Cánh đồng + bù nhìn ở bìa rừng giữa khung (đáp án thẻ kết).",
-   "hands": "Tay trái rút điện thoại, bấm Dad, áp tai trái."
-  }
- ],
- "moves": [],
- "outside": {
-  "canh-dong": "Bù nhìn đứng ở bìa rừng Bắc (35, 98), cách nhà chờ ~80 m (rừng bắt đầu y 108); cối xay gió gỗ trên gò (64, 104); tua-bin đèn đỏ trên đồi xa (110–190, 190–215)",
-  "thoi-tiet": "Khô, lạnh 41 °F, sương mỏng sát đất, trăng mờ",
-  "nguoi": "Không ai khác. Xe buýt rời đi Đông."
- },
- "stairs_note": "Đất bằng, lề sỏi cao hơn mặt đường 5 cm."
+  "stairs_note": "Đất bằng, lề sỏi cao hơn mặt đường 5 cm."
 }
