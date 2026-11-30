@@ -964,21 +964,26 @@ const BodyRig: React.FC<{ t: number; src: THREE.Group; phoneSrc: THREE.Group }> 
       const fr = (Sv: THREE.Vector3, Uv: THREE.Vector3) => { const X = nrm(Uv.clone().cross(Sv)); const U2 = nrm(Sv.clone().cross(X)); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, U2, Sv)); };
       const pocket = E.clone().add(right.clone().multiplyScalar(0.2)).add(down.clone().multiplyScalar(0.85)).add(fwd.clone().multiplyScalar(0.05));
       const front = camRel(0.05, -0.08, -0.33);
-      const chest = camRel(0.0, -0.2, -0.27);
-      const kC = smooth(t, S5.chestA, S5.chestB);
-      const qPocket = fr(right.clone(), down.clone()), qFront = fr(nrm(camDir(0, 0.15, 1)), camDir(0.15, 1, 0)), qChest = fr(nrm(camDir(0, 0.25, -1)), camDir(0, 1, 0.25));
-      PC = pocket.clone().lerp(front, smooth(t, S5.phoneA, S5.phoneB)).add(up.clone().multiplyScalar(0.06 * Math.sin(Math.PI * smooth(t, S5.phoneA, S5.phoneB)))).lerp(chest, kC).lerp(pocket, smooth(t, S5.pocketA, S5.pocketB));
-      PQ = qPocket.clone().slerp(qFront, smooth(t, S5.phoneA, S5.phoneB)).slerp(qChest, kC).slerp(qPocket, smooth(t, S5.pocketA, S5.pocketB));
+      // Che điện thoại (sửa theo chủ kênh 30.11): màn hình vẫn hướng về mắt, tay trái úp kín màn hình (tắt ánh sáng),
+      // rồi hai tay kéo cả cụm xuống áp vào ngực, màn hình úp vào người — xuống hẳn dưới mép khung.
+      // (Bản cũ: màn hình quay ra ngoài, tay phải xoè sau lưng máy, kẹt ở mép dưới khung.)
+      const kCov = smooth(t, S5.chestA - 0.1, S5.chestA + 0.4);
+      const kC = smooth(t, S5.chestB + 0.05, S5.chestB + 0.8);
+      const chest = camRel(0.0, -0.36, -0.13);
+      const qPocket = fr(right.clone(), down.clone()), qFront = fr(nrm(camDir(0, 0.15, 1)), camDir(0.15, 1, 0)), qChest = fr(nrm(camDir(0, -0.35, 1)), camDir(0, 1, 0.35));
+      const kUp5 = smooth(t, S5.phoneA, S5.phoneB), kDn5 = smooth(t, S5.pocketA, S5.pocketB);
+      PC = pocket.clone().lerp(front, kUp5).add(up.clone().multiplyScalar(0.06 * Math.sin(Math.PI * kUp5))).lerp(chest, kC).lerp(pocket, kDn5);
+      PQ = qPocket.clone().slerp(qFront, kUp5).slerp(qChest, kC).slerp(qPocket, kDn5);
       const Sd = new THREE.Vector3(0, 0, 1).applyQuaternion(PQ), Ud = new THREE.Vector3(0, 1, 0).applyQuaternion(PQ), Xd = new THREE.Vector3(1, 0, 0).applyQuaternion(PQ);
       const hold: Pose = { w: PC.clone().add(Sd.clone().multiplyScalar(-0.02)).add(Xd.clone().multiplyScalar(0.032)).add(Ud.clone().multiplyScalar(-0.045)), f: nrm(Xd.clone().multiplyScalar(-1).add(Ud.clone().multiplyScalar(0.15))), n: Sd.clone(), g: 0.62, th: 0.0, per: [0.9, 1.0, 1.05, 1.1], ref: "palm" };
       pR = blend(pR, hold, smooth(t, S5.phoneA - 0.15, S5.phoneA + 0.2) * (1 - smooth(t, S5.pocketB - 0.25, S5.pocketB + 0.1)));
-      // tay trái áp lên mặt lưng điện thoại khi ép vào ngực (chỉ vào khung lúc chạm)
-      const kL = smooth(t, S5.chestA + 0.1, S5.chestB) * (1 - smooth(t, S5.pocketA - 0.4, S5.pocketA));
+      // tay trái: từ dưới khung đưa lên, lòng bàn tay úp lên mặt màn hình (ngón chéo lên phải), giữ nguyên khi kéo xuống ngực
+      const kL = kCov * (1 - smooth(t, S5.pocketA - 0.4, S5.pocketA));
       if (kL > 0) {
-        const press: Pose = { w: PC.clone().add(Sd.clone().multiplyScalar(-0.035)).add(Xd.clone().multiplyScalar(-0.01)).add(Ud.clone().multiplyScalar(0.01)), f: nrm(Ud.clone().add(Xd.clone().multiplyScalar(0.4))), n: Sd.clone(), g: 0.3, th: 0.25, ref: "palm" };
-        pL = blend(pL, press, kL);
+        const cover: Pose = { w: PC.clone().add(Sd.clone().multiplyScalar(0.028)).add(Ud.clone().multiplyScalar(-0.005)).add(Xd.clone().multiplyScalar(-0.006)), f: nrm(Ud.clone().add(Xd.clone().multiplyScalar(0.45))), n: Sd.clone().negate(), g: 0.22, th: 0.2, ref: "palm" };
+        pL = blend(pL, cover, kL);
       }
-      phone.glow.intensity = 0.45 * smooth(t, S5.phoneA + 0.2, S5.phoneB) * (1 - kC);
+      phone.glow.intensity = 0.45 * kUp5 * (1 - kCov);
     }
   }
   const poleL = down.clone().multiplyScalar(0.4).add(right.clone().multiplyScalar(-1)).add(fwd.clone().multiplyScalar(-0.35));
