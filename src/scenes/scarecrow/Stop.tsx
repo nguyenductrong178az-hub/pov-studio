@@ -110,8 +110,9 @@ const carAt3 = (t: number) => {
 };
 // bù nhìn: 60 m (bìa rừng) → giữa cánh đồng ~39 m, nhảy chỗ lúc mắt bị đèn pha làm chói (Phần 3)
 const scarePos = (t: number): [number, number] => (PART === 3 && t < STL3.move) || PART < 3 ? [SCARECROW_A.x, SCARECROW_A.y] : [31.0, 55.0];
-const glare3 = (t: number) => PART === 3 ? 0.92 * smooth(t, STL3.glareA, STL3.glareA + 0.35) * (1 - smooth(t, STL3.glareB - 0.25, STL3.glareB)) : 0;
-const exposure3 = (t: number) => PART === 3 ? lerp(1, lerp(0.3, 1, smooth(t, STL3.adaptA, STL3.adaptB)), smooth(t, STL3.glareA + 0.3, STL3.adaptA)) : 1;
+// chủ kênh 30.11: bỏ đoạn chói trắng / tối sầm, giữ hình bình thường (bản đã duyệt render trên iMac)
+const glare3 = (t: number) => PART === -3 ? 0.92 * smooth(t, STL3.glareA, STL3.glareA + 0.35) * (1 - smooth(t, STL3.glareB - 0.25, STL3.glareB)) : 0;
+const exposure3 = (t: number) => PART === -3 ? lerp(1, lerp(0.3, 1, smooth(t, STL3.adaptA, STL3.adaptB)), smooth(t, STL3.glareA + 0.3, STL3.adaptA)) : 1;
 let PART = 1;
 
 // ---------------------------------------------------------------- bố cục (theo plan.json)
