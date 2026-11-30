@@ -61,8 +61,8 @@ export const STL2 = {
   "line3": 7.2,
   "line4": 17.15,
   "hang": 19.25,
-  "lowerA": 19.5, "lowerB": 20.2,
-  "pocketA": 20.9, "pocketB": 21.5,
+  "lowerA": 19.4, "lowerB": 20.5,
+  "pocketA": 21.0, "pocketB": 21.5,
   "turnA": 21.0, "walkA": 21.4, "walkB": 23.2,
   "sitA": 23.0, "sitB": 24.0,
   "tiltA": 21.5, "tiltB": 23.5,
@@ -117,7 +117,8 @@ const camAt2 = (t: number) => {
   let pitch = lerp(0, -24, smooth(t, S.line2 - 0.6, S.line2 + 0.4)) + breath * 40;
   pitch = lerp(pitch, -4, smooth(t, S.glanceA, S.glanceA + 0.7) * (1 - smooth(t, S.glanceB - 0.6, S.glanceB)));
   pitch = lerp(pitch, -30, smooth(t, S.line4 - 0.3, S.line4 + 0.3)); // gật, cúi
-  pitch = lerp(pitch, -22, smooth(t, S.lowerA, S.lowerB)); // nhìn màn hình "Call ended"
+  pitch = lerp(pitch, -4, smooth(t, S.hang, S.lowerA)); // ngẩng lên trong lúc tay hạ điện thoại (đi vòng dưới mép khung)
+  pitch = lerp(pitch, -22, smooth(t, S.lowerB - 0.15, S.lowerB + 0.35)); // rồi mới nhìn xuống màn hình "Call ended"
   pitch = lerp(pitch, -8 - bob * 25, smooth(t, S.pocketA, S.walkA + 0.4));
   pitch = lerp(pitch, 0, smooth(t, S.sitA, S.sitB));
   pitch = lerp(pitch, 37, smooth(t, S.upA, S.upB));
@@ -644,6 +645,15 @@ const BodyRig: React.FC<{ t: number; src: THREE.Group; phoneSrc: THREE.Group }> 
     const qPocket = fr(right.clone(), down.clone()), qFront = fr(nrm(camDir(0, 0.15, 1)), camDir(0.15, 1, 0)), qEar = fr(nrm(camDir(-1, 0, 0.3)), camDir(0, 1, -0.4));
     PC = pocket.clone().lerp(front, kUp).add(up.clone().multiplyScalar(0.06 * Math.sin(Math.PI * kUp))).lerp(ear, kEar);
     PQ = qPocket.clone().slerp(qFront, kUp).slerp(qEar, kEar);
+    if (PART === 2 && kEar > 0 && kEar < 1) {
+      // Phần 2: không quay điện thoại ngay trước mắt (cổ tay không vặn kịp → ngón xuyên màn hình).
+      // Hạ thẳng từ tai xuống ngang ngực (dưới mép khung), xoay ở đó, rồi đưa lên trước mắt.
+      const low = E.clone().add(right.clone().multiplyScalar(0.16)).add(down.clone().multiplyScalar(0.5)).add(fwd.clone().multiplyScalar(0.12));
+      const u = 1 - kEar; // 0 = tai, 1 = trước mắt
+      const a = smooth(u, 0, 0.45), b = smooth(u, 0.55, 1);
+      PC = ear.clone().lerp(low, a).lerp(front, b);
+      PQ = qEar.clone().slerp(qFront, smooth(u, 0.25, 0.65));
+    }
     const S = new THREE.Vector3(0, 0, 1).applyQuaternion(PQ), U = new THREE.Vector3(0, 1, 0).applyQuaternion(PQ), X = new THREE.Vector3(1, 0, 0).applyQuaternion(PQ);
     // lòng bàn tay áp mặt sau (lệch phải), ngón vòng qua cạnh trái, ngón cái ở cạnh dưới phải
     const tap = PART === 1 ? Math.exp(-(((t - STL.dial) / 0.07) ** 2)) : 0;
