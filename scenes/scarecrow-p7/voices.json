@@ -1,0 +1,36 @@
+{
+  "scene": "scarecrow-p7",
+  "language": "en",
+  "speakers": {
+    "ME": {
+      "figure": "me",
+      "voice_id": "3XOBzXhnDY98yeWQ3GdM",
+      "source": "vorgegeben",
+      "name": "Brayden - Conversational Older Teen",
+      "labels": {
+        "use_case": "conversational",
+        "descriptive": "casual",
+        "gender": "male",
+        "age": "young",
+        "language": "en",
+        "accent": "american"
+      },
+      "persona": "TÔI, 16 tuổi, lỡ xe buýt cuối, sợ dần"
+    },
+    "DAD": {
+      "figure": "dad",
+      "voice_id": "6pVydnYcVtMsrrSeUKs6",
+      "source": "vorgegeben",
+      "name": "Richard Middle Aged American",
+      "labels": {
+        "language": "en",
+        "use_case": "narrative_story",
+        "descriptive": "pleasant",
+        "accent": "american",
+        "age": "middle_aged",
+        "gender": "male"
+      },
+      "persona": "bố, cáu nhưng thương con"
+    }
+  }
+}
