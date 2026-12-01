@@ -15,3 +15,6 @@ public/mile14/anim/*
 
 # mô hình Ghost Scarecrow (bản sao ở /mnt/project-files/ghost-scarecrow/mo-hinh)
 public/scarecrow/*
+
+# The Column: mô hình nặng (bản sao ở /mnt/project-files/ho-sau/)
+public/column/*

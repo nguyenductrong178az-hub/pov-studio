@@ -1,0 +1,15 @@
+{
+  "id": "column-p1",
+  "title": "The Column · Phần 1 (H1.01–H1.09)",
+  "language": "en",
+  "accent": "american",
+  "script": ["script.md"],
+  "voices": {
+    "ME": "3XOBzXhnDY98yeWQ3GdM"
+  },
+  "voices_note": "ME: Brayden (giọng trầm trẻ Mỹ, như Ghost Scarecrow). ABEL: giọng khàn già, chọn bằng tìm thư viện.",
+  "speakers": {
+    "ME": {"figure": "me", "gender": "male", "age": ["young"], "persona": "TÔI ~25 tuổi, tỉnh dậy trong cột tù", "keywords": ["young"]},
+    "ABEL": {"figure": "abel", "gender": "male", "age": ["old"], "persona": "Abel, tù nhân lâu năm, khàn, mệt mỏi, đáng sợ", "keywords": ["raspy", "gravelly", "rough", "old"]}
+  }
+}
