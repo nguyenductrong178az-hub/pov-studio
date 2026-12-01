@@ -18,11 +18,11 @@ export const COL_FPS = 30;
 export const COL_DURATION_S = 23.8;
 const deg = (d: number) => (d * Math.PI) / 180;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const smooth = (t: number, a: number, b: number) => { const k = clamp01((t - a) / (b - a)); return k * k * (3 - 2 * k); };
+export const smooth = (t: number, a: number, b: number) => { const k = clamp01((t - a) / (b - a)); return k * k * (3 - 2 * k); };
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const R = 3.4, HT = 3.0, SL = 0.4, LV = HT + SL, H = 0.8, WALL = 0.35; // nửa ô, cao ô, dày sàn, chiều cao tầng, nửa lỗ, dày tường
-const VFOV = (2 * Math.atan(Math.tan(deg(RAW_HFOV / 2)) * (9 / 16)) * 180) / Math.PI;
+export const VFOV = (2 * Math.atan(Math.tan(deg(RAW_HFOV / 2)) * (9 / 16)) * 180) / Math.PI;
 
 // ---------------------------------------------------------------- thời gian (s)
 // scripts/column_p1_assets.py đọc khối này bằng regex (JSON) → giữ dạng "khoá": số
@@ -61,7 +61,7 @@ const KEYS: Key[] = [
   { t: 19.6, p: SEAT, yaw: 18, pitch: 48 },
   { t: 23.8, p: SEAT, yaw: 18, pitch: 48 },
 ];
-const camAt = (t: number) => {
+export const camAt = (t: number) => {
   let i = 0; while (i < KEYS.length - 2 && t > KEYS[i + 1].t) i++;
   const a = KEYS[i], b = KEYS[i + 1], k = smooth(t, a.t, b.t);
   const mix = (x: number, y: number) => lerp(x, y, k);
@@ -82,7 +82,7 @@ const lampI = (t: number) => {
   return Math.min(dip(C.bup, 0.09), dip(C.bup + 0.2, 0.05), dip(0.45, 0.04), dip(5.3, 0.06), dip(12.0, 0.05), dip(19.9, 0.07)) * (0.96 + 0.04 * Math.sin(t * 90));
 };
 
-const CameraRig: React.FC<{ t: number }> = ({ t }) => {
+export const CameraRig: React.FC<{ t: number }> = ({ t }) => {
   const { camera, gl, scene } = useThree();
   useLayoutEffect(() => {
     gl.toneMapping = THREE.ACESFilmicToneMapping;
@@ -104,8 +104,8 @@ const CameraRig: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // ---------------------------------------------------------------- tài nguyên
-type Assets = { body: THREE.Group; remy: THREE.Group; mari: THREE.Group; lookA: THREE.Group; lookB: THREE.Group; abel: THREE.Group; knife: THREE.Group; conc: { map: THREE.Texture; normal: THREE.Texture; rough: THREE.Texture } };
-const loadTex = (file: string, color = false) => new THREE.TextureLoader().loadAsync(staticFile(file)).then((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (color) t.colorSpace = THREE.SRGBColorSpace; return t; });
+export type Assets = { body: THREE.Group; remy: THREE.Group; mari: THREE.Group; lookA: THREE.Group; lookB: THREE.Group; abel: THREE.Group; knife: THREE.Group; conc: { map: THREE.Texture; normal: THREE.Texture; rough: THREE.Texture } };
+export const loadTex = (file: string, color = false) => new THREE.TextureLoader().loadAsync(staticFile(file)).then((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (color) t.colorSpace = THREE.SRGBColorSpace; return t; });
 const loadFbx = (file: string) => new Promise<THREE.Group>((res, rej) => { let g: THREE.Group | null = null; const mgr = new THREE.LoadingManager(() => res(g!)); mgr.onError = (u) => console.warn("thiếu file", u); new FBXLoader(mgr).load(staticFile(file), (x) => { g = x; }, undefined, rej); });
 const useAssets = () => {
   const [obj, setObj] = useState<Assets | null>(null);
@@ -198,7 +198,7 @@ const Peek: React.FC<{ src: THREE.Group; pos: V3; yaw: number; vis: number; t: n
 };
 
 // ---------------------------------------------------------------- phòng
-const Cell: React.FC<{ t: number; conc: Assets["conc"]; lookA: THREE.Group; lookB: THREE.Group }> = ({ t, conc, lookA, lookB }) => {
+export const Cell: React.FC<{ t: number; conc: Assets["conc"]; lookA?: THREE.Group; lookB?: THREE.Group }> = ({ t, conc, lookA, lookB }) => {
   const mat = useConcrete(conc);
   const mats = useLevelMats(mat);
   const li = lampI(t);
@@ -219,8 +219,8 @@ const Cell: React.FC<{ t: number; conc: Assets["conc"]; lookA: THREE.Group; look
     <Paint48 />
     <Box a={[BENCH.x0, 0, BENCH.z0]} b={[BENCH.x1, BENCH.top, BENCH.z1]} mat={mat} />
     {/* khuôn mặt tù nhân thò ra mép lỗ ở tầng trên (mặt Boss, nằm sấp nhìn xuống) */}
-    <Peek src={lookA} pos={[0.45, LV, -1.0]} yaw={0.2} vis={peek(C.faceA, C.faceB)} t={t} off={0} />
-    <Peek src={lookB} pos={[-0.35, LV, -1.05]} yaw={-0.15} vis={peek(C.faceA + 0.6, C.faceB - 0.2)} t={t} off={1.7} />
+    {lookA && <Peek src={lookA} pos={[0.45, LV, -1.0]} yaw={0.2} vis={peek(C.faceA, C.faceB)} t={t} off={0} />}
+    {lookB && <Peek src={lookB} pos={[-0.35, LV, -1.05]} yaw={-0.15} vis={peek(C.faceA + 0.6, C.faceB - 0.2)} t={t} off={1.7} />}
     {/* viên sỏi rơi xuống lỗ */}
     {t > C.pebble && t < C.pebble + 1.4 && <mesh position={[0.55, -0.5 * 9.8 * (t - C.pebble) ** 2 * 0.5 + 0.02, 0.72]}><dodecahedronGeometry args={[0.012, 0]} /><meshStandardMaterial color="#77756f" roughness={1} /></mesh>}
   </group>;

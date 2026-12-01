@@ -32,7 +32,20 @@
 - SFX trong dự án được tự tạo bằng code (`scripts/*_assets.py`). Giọng ElevenLabs chỉ dùng giọng trong thư viện, **không** dùng giọng mô phỏng người thật hoặc người nổi tiếng.
 - Video mới phải khác video trước về cốt truyện, địa điểm/góc quay và nhịp dựng (so với các `scenes/*/timeline.json` đã có).
 
-## Stil
+## Stil „D · Gouache-Noir“ (gewählt 01.12.2026 – ERSETZT Comic-Linie und alle 3D-Mixamo-Figuren für neue Videos)
+> Grund: Chef hält die Bewegung der Mixamo-3D-Figuren für unlogisch und will viel mehr Gestik. Ab jetzt: **keine 3D-Figurenmodelle (Mixamo/FBX) mehr in neuen Szenen.** Alte Videos (Mile 14, Ghost Scarecrow) bleiben unverändert.
+- **Figuren = 2D-Gelenkpuppen (SVG)**, frei posierbar (Kopf, Hals, Torso, Arme, Unterarme, Hände, Beine einzeln gedreht): Code `src/stile2/Neu.tsx` (`Man`, `Head`, `NS.gouache`). Ansichten: `npx remotion still Neu-gouache-<figur|gesicht|palette|pov>`; Tafeln in `/mnt/project-files/stile-neu/`.
+- **Raum/Beton** darf 3D (three.js) bleiben; Figuren, Hände und Nebenfiguren werden als 2D-Puppen darübergelegt, mit derselben Kamera projiziert. **Größe folgt der Entfernung:** Puppenhöhe in Pixeln = Brennweite × reale Höhe (≈1,7 m) / Abstand zur Kamera (weiter weg = kleiner). Nebenfiguren hinter Öffnungen werden auf die sichtbare Öffnung geclippt.
+- **Keine Outline** (`line: null`). Kanten mit Pinselrauschen: `feTurbulence` baseFrequency 0.035, 3 Oktaven, `feDisplacementMap` scale **5**.
+- **Schatten weich:** 2. Ton = Grundfarbe × **0,72**, Weichzeichnung **5** (`feGaussianBlur stdDeviation 5`), Schatten auf der rechten Hälfte jeder Form.
+- **Vignette 60 %** (radialer Verlauf, Mitte 55 % klar → Rand schwarz), **Korn 28 %** (`feTurbulence` 0.9, multiply), nie reines Schwarz auf Figuren.
+- **Licht:** warmes Licht `#d8b45a` / Lichtkegel `#fff2c8` gegen kaltes grünes Beton; Taschenlampe ist Lichtkegel (screen-Blend), keine harte Kante.
+- **Palette (verbindlich):** Nachtgrün `#171c1d`, Grund-Dunkel `#0f1314`, Beton `#4a524d` (Wände `#3a423f` links, `#4a524d` hinten, `#2f3735` rechts, Boden `#2b312f`, Decke `#5a625c`), Haut `#b88b6e`, Rost/Hemd `#6b3a32`, Hose `#2e3532`, Haar `#1f1a17`, Schuh `#12100f`, Licht `#d8b45a`, Staub `#8d948c`. Genau **eine** Akzentfarbe pro Bild.
+- **Figurenproportion (ABEL-Puppe):** Kopf ≈ 1 : 7 (Torso 215, Oberschenkel 190, Unterschenkel 185, Oberarm 140, Unterarm 130, Kopfradius 50 Einheiten), hager: eingefallene Wangen, tiefe Augenhöhlen, Bart, zerrissener Saum. Jede neue Figur: eigene Frisur/Bart/Hautton, nicht gleich wie ABEL.
+- **Bewegung:** jede Figur bekommt pro Szene Gesten (Kopf dreht/nickt, Arme heben, Gewichtsverlagerung, Atmen); Mund öffnet sich im Takt der Sprachdatei. Kamera darf atmen, Figuren nie erstarren.
+- Alle übrigen Regeln (Format, Ton, Dramaturgie, POV-Hände, Orte) gelten unverändert.
+
+## Stil (ALT, nur für Videos vor dem 01.12.2026): Comic-Linie
 Fester Kanal-Stil: **D · Comic-Linie** (abgeleitet aus `references/` Bild 11–16, nur Stil). Gewählt am 24.11.2026, ersetzt B · Soft-3D.
 Code: `src/stile/richtungen.ts` → `KANAL_STIL` (Eintrag `comic-linie`). Figuren, Turnarounds und Szenen verwenden automatisch diesen Stil. Werte unten sind verbindlich.
 Stilprobe neu rendern: `npm run render:stile -- comic-linie` → `out/stile/tafel-comic-linie.png`.

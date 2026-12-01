@@ -18,6 +18,7 @@ import { Mile14OfficeRaw, OFFICE_DURATION_S } from "./scenes/mile14/Office";
 import { Mile14DriveRaw, DRIVE_DURATION_S, DRIVE2_DURATION_S } from "./scenes/mile14/Drive";
 import { Mile14LotRaw, LOT_DURATION_S, C08C_DURATION_S, ARRIVE_DURATION_S, C15L_DURATION_S, C17_T, C20_T, C21_END, C22_T, NB, C26_T, PH, C29_T, MU, C36_T, TA, C41_T, RA } from "./scenes/mile14/Lot";
 import { NeuStill, NEU_IDS, NEU_VIEWS } from "./stile2/Neu";
+import { ColumnP1Gouache } from "./scenes/column/Gouache";
 import { ColumnP1Raw, COL_DURATION_S } from "./scenes/column/Cell";
 import { ScarecrowStopRaw, STOP_DURATION_S, P2_DURATION_S, P3_DURATION_S, P4_DURATION_S, P5_DURATION_S, P6_DURATION_S, P7_DURATION_S, P8_DURATION_S } from "./scenes/scarecrow/Stop";
 import { CarTest } from "./scenes/mile14/CarTest";
@@ -74,6 +75,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Mile14-C08c-Raw" component={Mile14LotRaw} defaultProps={{ c08c: true }} durationInFrames={Math.ceil(C08C_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Mile14-C14b-Raw" component={Mile14LotRaw} defaultProps={{ arr: 0 }} durationInFrames={Math.round(ARRIVE_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     {NEU_IDS.flatMap((id) => NEU_VIEWS.map((v) => <Still key={`${id}${v}`} id={`Neu-${id}-${v}`} component={NeuStill} defaultProps={{ id, view: v }} width={WIDTH} height={HEIGHT} />))}
+    <Composition id="Column-P1-Gouache" component={ColumnP1Gouache} durationInFrames={Math.round(COL_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P1-Gouache-Probe" component={ColumnP1Gouache} defaultProps={{ probe: [0.6, 3.2, 5.2, 7.0, 12.0, 14.5, 18.5, 21.5] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P1-Raw" component={ColumnP1Raw} durationInFrames={Math.round(COL_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P1-Probe" component={ColumnP1Raw} defaultProps={{ probe: [0.6, 3.2, 5.2, 7.0, 12.0, 14.5, 18.5, 21.5] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Scarecrow-P1-Raw" component={ScarecrowStopRaw} durationInFrames={Math.round(STOP_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />

@@ -57,20 +57,20 @@ export const NS: Record<NeuId, S> = {
 };
 
 const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const mul = (h: string, k: number) => "#" + hex(h).map((v) => Math.max(0, Math.min(255, Math.round(v * k))).toString(16).padStart(2, "0")).join("");
+export const mul = (h: string, k: number) => "#" + hex(h).map((v) => Math.max(0, Math.min(255, Math.round(v * k))).toString(16).padStart(2, "0")).join("");
 const rad = (d: number) => (d * Math.PI) / 180;
 type P = [number, number];
 const fk = (p: P, len: number, a: number): P => [p[0] + len * Math.sin(rad(a)), p[1] + len * Math.cos(rad(a))]; // 0° = nach unten, 90° = nach rechts
 
 // ------------------------------------------------------------------ Pose
-export type Pose = { lean: number; head: number; aL: [number, number]; aR: [number, number]; lL: [number, number]; lR: [number, number]; knife?: boolean; facing?: 1 | -1 };
+export type Pose = { lean: number; head: number; aL: [number, number]; aR: [number, number]; lL: [number, number]; lR: [number, number]; knife?: boolean; kRot?: number; facing?: 1 | -1 };
 export const STAND: Pose = { lean: 172, head: 10, aL: [-52, -38], aR: [24, 44], lL: [-10, 6], lR: [9, -5], knife: true };
 export const SIT: Pose = { lean: 176, head: 8, aL: [22, 70], aR: [18, 96], lL: [84, -84], lR: [96, -92], facing: 1 };
 
 const D = { thigh: 190, shin: 185, torso: 215, uarm: 140, farm: 130, head: 50 };
 
 // Kapsel (Gliedmaß): Outline unten, Fläche, Schattenstreifen
-const Cap: React.FC<{ a: P; b: P; w: number; c: string; s: S; k?: number }> = ({ a, b, w, c, s, k = 1 }) => (
+export const Cap: React.FC<{ a: P; b: P; w: number; c: string; s: S; k?: number }> = ({ a, b, w, c, s, k = 1 }) => (
   <g strokeLinecap="round">
     {s.line && <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={s.line} strokeWidth={w + 2 * s.lw * k} />}
     <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={c} strokeWidth={w} />
@@ -90,7 +90,8 @@ const Poly: React.FC<{ pts: P[]; c: string; s: S; k?: number; sh?: boolean }> = 
 };
 
 // Kopf: gaunt, eingefallene Wangen, Bart, wirres Haar (lokale Koordinaten, Kopfmitte = 0,0)
-export const Head: React.FC<{ s: S; detail?: boolean; k?: number; tilt?: number }> = ({ s, detail, k = 1, tilt = 0 }) => {
+export type Variant = "abel" | "bald" | "long";
+export const Head: React.FC<{ s: S; detail?: boolean; k?: number; tilt?: number; v?: Variant; mouth?: number }> = ({ s, detail, k = 1, tilt = 0, v = "abel", mouth = 0 }) => {
   const sk = s.skin, ln = s.line, lw = s.lw * k;
   const face = "M-44,-30 C-46,-62 -22,-78 0,-78 C24,-78 46,-62 44,-30 C44,-4 38,22 26,40 C16,54 8,60 0,60 C-8,60 -16,54 -26,40 C-38,22 -44,-4 -44,-30Z";
   const beard = "M-42,-4 C-40,22 -30,48 -14,58 C-6,64 6,64 14,58 C30,48 40,22 42,-4 C34,10 24,16 12,16 C6,10 -6,10 -12,16 C-24,16 -34,10 -42,-4Z";
@@ -102,8 +103,10 @@ export const Head: React.FC<{ s: S; detail?: boolean; k?: number; tilt?: number 
         <ellipse cx={46} cy={-8} rx={9} ry={15} fill={sk} stroke={ln ?? "none"} strokeWidth={lw * 2} />
         <path d={face} fill={sk} stroke={ln ?? "none"} strokeWidth={lw * 2} />
         {s.shade && <path d={face} fill={mul(sk, s.id === "flach" ? 0.82 : 0.72)} clipPath="url(#rightHalf)" filter={s.soft ? "url(#blur)" : undefined} />}
-        <path d={beard} fill={mul(s.hair, 1.4)} stroke={ln ?? "none"} strokeWidth={lw * 1.4} />
-        <path d={hair} fill={s.hair} stroke={ln ?? "none"} strokeWidth={lw * 1.4} />
+        {v === "long" && <path d="M-52,-40 C-62,0 -58,60 -40,110 L-20,60 L-24,-20Z M52,-40 C62,0 58,60 40,110 L20,60 L24,-20Z" fill={s.hair} />}
+        {v === "abel" && <path d={beard} fill={mul(s.hair, 1.4)} stroke={ln ?? "none"} strokeWidth={lw * 1.4} />}
+        {v === "bald" && <path d="M-44,-34 C-44,-70 -22,-80 0,-80 C22,-80 44,-70 44,-34 C34,-58 18,-66 0,-66 C-18,-66 -34,-58 -44,-34Z" fill={mul(s.skin, 0.8)} />}
+        {v !== "bald" && <path d={hair} fill={s.hair} stroke={ln ?? "none"} strokeWidth={lw * 1.4} />}
       </g>
       {/* Wangenhöhlen */}
       <path d="M-32,-6 C-28,2 -26,10 -22,16" stroke={mul(sk, 0.62)} strokeWidth={5} fill="none" strokeLinecap="round" opacity={0.7} />
@@ -119,7 +122,7 @@ export const Head: React.FC<{ s: S; detail?: boolean; k?: number; tilt?: number 
         </g>
       ))}
       <path d="M-4,-24 C-8,-8 -10,0 -4,4 L4,4" stroke={mul(sk, 0.6)} strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M-14,26 Q0,22 14,26" stroke="#2a1512" strokeWidth={4.5} fill="none" strokeLinecap="round" />
+      {mouth > 0.05 ? <ellipse cx={0} cy={26 + mouth * 3} rx={11} ry={3 + mouth * 9} fill="#1c0d0b" /> : <path d="M-14,26 Q0,22 14,26" stroke="#2a1512" strokeWidth={4.5} fill="none" strokeLinecap="round" />}
       {detail && (
         <g>
           {Array.from({ length: 26 }).map((_, i) => (
@@ -134,7 +137,7 @@ export const Head: React.FC<{ s: S; detail?: boolean; k?: number; tilt?: number 
 };
 
 // Ganze Figur; Ursprung = Hüfte, y nach unten
-export const Man: React.FC<{ s: S; pose: Pose }> = ({ s, pose }) => {
+export const Man: React.FC<{ s: S; pose: Pose; v?: Variant; mouth?: number }> = ({ s, pose, v = "abel", mouth = 0 }) => {
   const hip: P = [0, 0];
   const neck = fk(hip, D.torso, pose.lean);
   const sh: P = fk(hip, D.torso * 0.93, pose.lean);
@@ -156,10 +159,10 @@ export const Man: React.FC<{ s: S; pose: Pose }> = ({ s, pose }) => {
       {/* zerrissener Saum + Gurt */}
       <path d={`M${hip[0] - 36},${hip[1] + 8} l10,18 l10,-12 l10,20 l10,-14 l10,16 l10,-12 l6,10 L${hip[0] + 36},${hip[1] + 8}Z`} fill={s.shirt} stroke={s.line ?? "none"} strokeWidth={s.lw} strokeLinejoin="round" />
       <Cap a={sh} b={fk(sh, 14, pose.lean)} w={26} c={s.skin} s={s} k={0.7} />
-      <g transform={`translate(${headC[0]} ${headC[1] + 6}) scale(1.2)`}><Head s={s} tilt={pose.head} k={0.5} /></g>
+      <g transform={`translate(${headC[0]} ${headC[1] + 6}) scale(1.2)`}><Head s={s} tilt={pose.head} k={0.5} v={v} mouth={mouth} /></g>
       <Cap a={AR.s0} b={AR.e} w={30} c={s.shirt} s={s} /><Cap a={AR.e} b={AR.w} w={24} c={s.skin} s={s} />{hand(AR.w)}
       {pose.knife && (
-        <g transform={`translate(${AR.w[0]} ${AR.w[1]}) rotate(-28)`}>
+        <g transform={`translate(${AR.w[0]} ${AR.w[1]}) rotate(${pose.kRot ?? -28})`}>
           <rect x={-6} y={14} width={12} height={96} fill="#cfd3d4" stroke={s.line ?? "none"} strokeWidth={s.lw} strokeLinejoin="round" />
           <path d="M-6,110 L0,140 L6,110Z" fill="#cfd3d4" stroke={s.line ?? "none"} strokeWidth={s.lw} strokeLinejoin="round" />
           <rect x={-9} y={6} width={18} height={14} fill="#3a2a22" />
@@ -170,7 +173,7 @@ export const Man: React.FC<{ s: S; pose: Pose }> = ({ s, pose }) => {
 };
 
 // ------------------------------------------------------------------ Filter / Grundlagen
-const Defs: React.FC<{ s: S }> = ({ s }) => (
+export const Defs: React.FC<{ s: S }> = ({ s }) => (
   <defs>
     <clipPath id="rightHalf"><rect x={2} y={-600} width={600} height={1800} /></clipPath>
     <filter id="blur"><feGaussianBlur stdDeviation={s.soft} /></filter>
