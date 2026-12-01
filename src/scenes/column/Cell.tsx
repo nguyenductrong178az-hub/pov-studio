@@ -169,10 +169,8 @@ const Paint48: React.FC = () => {
 export const BENCH = { x0: -1.9, x1: -0.1, z0: 3.0, z1: R, top: 0.44 };
 
 // khuôn mặt thò ra: đầu của một người khác (Remy / Mari) ở tư thế gốc, nằm sấp nhìn xuống phía máy quay; thân cắt bỏ dưới cổ bằng mặt phẳng cắt (cổ ẩn sau mép sàn tầng trên)
-const KEEP_R = /Body|Eyes|Hair|Eyelashes/, KEEP_M = /Body|Hair|Eyelashes/;
-const Peek: React.FC<{ src: THREE.Group; pos: V3; yaw: number; vis: number; keep: RegExp }> = ({ src, pos, yaw, vis, keep }) => {
-  const q = useMemo(() => new THREE.Quaternion().setFromEuler(new THREE.Euler(deg(72), yaw, 0, "ZYX")), [yaw]);
-  const plane = useMemo(() => new THREE.Plane(), []);
+const Peek: React.FC<{ src: THREE.Group; pos: V3; yaw: number; vis: number; t: number; ph: number }> = ({ src, pos, yaw, vis, t, ph }) => {
+  const q = useMemo(() => new THREE.Quaternion().setFromEuler(new THREE.Euler(deg(104), yaw, 0, "ZYX")), [yaw]);
   const o = useMemo(() => {
     const root = SkeletonUtils.clone(src) as THREE.Group;
     root.updateMatrixWorld(true);
@@ -180,20 +178,28 @@ const Peek: React.FC<{ src: THREE.Group; pos: V3; yaw: number; vis: number; keep
     root.scale.setScalar(1.85 / h0.y);
     root.traverse((m) => {
       const me = m as THREE.Mesh; if (!me.isMesh) return;
-      me.visible = keep.test(me.name); me.frustumCulled = false;
-      const fix = (x: THREE.Material) => { const tr = x.transparent; const c = solid(x.clone()) as THREE.MeshStandardMaterial; if (tr) c.alphaTest = 0.5; c.clippingPlanes = [plane]; if (c.map) { c.emissiveMap = c.map; c.emissive = new THREE.Color(0.3, 0.27, 0.26); } else c.emissive = new THREE.Color(0.12, 0.1, 0.09); return c; };
+      me.visible = true; me.frustumCulled = false;
+      const fix = (x: THREE.Material) => { const tr = x.transparent; const c = solid(x.clone()) as THREE.MeshStandardMaterial; if (tr) c.alphaTest = 0.5; if (c.map) { c.emissiveMap = c.map; c.emissive = new THREE.Color(0.3, 0.27, 0.26); } else c.emissive = new THREE.Color(0.12, 0.1, 0.09); return c; };
       me.material = Array.isArray(me.material) ? me.material.map(fix) : fix(me.material);
     });
+    const B = (n: string) => root.getObjectByName(n) as THREE.Bone;
+    // tư thế nằm sấp: hai tay buông xuống mép lỗ (thay cho T-pose)
+    B("mixamorigLeftArm").rotateZ(0.6); B("mixamorigRightArm").rotateZ(-0.6);
+    B("mixamorigLeftForeArm").rotateX(-0.5); B("mixamorigRightForeArm").rotateX(-0.5);
     root.updateMatrixWorld(true);
-    const hp = (root.getObjectByName("mixamorigHead") as THREE.Bone).getWorldPosition(new THREE.Vector3());
+    const head = B("mixamorigHead"), hp = head.getWorldPosition(new THREE.Vector3());
     root.position.set(-hp.x, -hp.y, -hp.z);
-    return root;
-  }, [src, keep, plane]);
-  const P = new THREE.Vector3(pos[0], pos[1] + (vis - 1) * 0.4, pos[2]);
-  const n = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
-  plane.setFromNormalAndCoplanarPoint(n, P.clone().addScaledVector(n, -0.42));
+    return { root, head, q0: head.quaternion.clone(), neck: B("mixamorigNeck"), nq0: B("mixamorigNeck").quaternion.clone() };
+  }, [src]);
   if (vis < 0.001) return null;
-  return <group position={P.toArray()} quaternion={q}><primitive object={o} /></group>;
+  // trượt vào từ sau mép lỗ (theo trục thân), không rơi từ trên xuống
+  const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0)));
+  const P = new THREE.Vector3(pos[0], pos[1], pos[2]).addScaledVector(fwd, -(1 - vis) * 0.9);
+  // đầu quay chậm, nhìn quanh, thở
+  const e = new THREE.Euler(0.22 * Math.sin(t * 1.3 + ph) - 0.05, 0.45 * Math.sin(t * 0.9 + ph * 2), 0.08 * Math.sin(t * 1.7 + ph));
+  o.neck.quaternion.copy(o.nq0).multiply(new THREE.Quaternion().setFromEuler(e));
+  o.root.updateMatrixWorld(true);
+  return <group position={P.toArray()} quaternion={q}><primitive object={o.root} /></group>;
 };
 
 // ---------------------------------------------------------------- phòng
@@ -218,8 +224,8 @@ const Cell: React.FC<{ t: number; conc: Assets["conc"]; remySrc: THREE.Group; ma
     <Paint48 />
     <Box a={[BENCH.x0, 0, BENCH.z0]} b={[BENCH.x1, BENCH.top, BENCH.z1]} mat={mat} />
     {/* khuôn mặt tù nhân thò ra mép lỗ ở tầng trên (mặt Boss, nằm sấp nhìn xuống) */}
-    <Peek src={remySrc} pos={[0.2, LV + 0.02, -0.62]} yaw={-0.35} vis={peek(C.faceA, C.faceB)} keep={KEEP_R} />
-    <Peek src={mariSrc} pos={[-0.62, LV + 0.02, 0.15]} yaw={Math.PI / 2 - 0.5} vis={peek(C.faceA + 0.6, C.faceB - 0.2)} keep={KEEP_M} />
+    <Peek src={remySrc} pos={[0.2, LV + 0.14, -0.6]} yaw={-0.35} vis={peek(C.faceA, C.faceB)} t={t} ph={0.4} />
+    <Peek src={mariSrc} pos={[-0.6, LV + 0.14, 0.15]} yaw={Math.PI / 2 - 0.5} vis={peek(C.faceA + 0.6, C.faceB - 0.2)} t={t} ph={2.1} />
     {/* viên sỏi rơi xuống lỗ */}
     {t > C.pebble && t < C.pebble + 1.4 && <mesh position={[0.55, -0.5 * 9.8 * (t - C.pebble) ** 2 * 0.5 + 0.02, 0.72]}><dodecahedronGeometry args={[0.012, 0]} /><meshStandardMaterial color="#77756f" roughness={1} /></mesh>}
   </group>;
