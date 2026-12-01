@@ -1,6 +1,6 @@
 // The Column · Phần 1 (H1.01–H1.09, ~23,6 s): TÔI tỉnh dậy trên sàn ô tầng 48 của một cột tù thẳng đứng, chạm mép lỗ, ngồi dậy,
 // thấy số 48 sơn đỏ, quay lại thấy ABEL (Mixamo „Boss") ngồi trên giường xi măng mài dao, đèn pin chiếu ông, ngẩng nhìn lỗ trần: các ô sáng chồng lên nhau, một khuôn mặt thò ra rồi thụt vào.
-// Toạ độ cảnh (m): x Đông, y lên, z Nam (yaw 0 nhìn về −z = Bắc). Ô trong: x,z ∈ [−2.2, 2.2], cao 2.6; lỗ vuông ±0.7 ở sàn (y 0) và trần (y 2.6), mỗi tầng 3.0 m.
+// Toạ độ cảnh (m): x Đông, y lên, z Nam (yaw 0 nhìn về −z = Bắc). Ô trong: x,z ∈ [−3.4, 3.4] (6,8 m), cao 3.0; lỗ vuông ±0.8 ở sàn (y 0) và trần (y 3.0), mỗi tầng 3.4 m.
 // Luật vật rắn: mọi vật đặc (transparent false, opacity 1, depthWrite true), panel mỏng DoubleSide.
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
@@ -21,6 +21,7 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (t: number, a: number, b: number) => { const k = clamp01((t - a) / (b - a)); return k * k * (3 - 2 * k); };
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const R = 3.4, HT = 3.0, SL = 0.4, LV = HT + SL, H = 0.8, WALL = 0.35; // nửa ô, cao ô, dày sàn, chiều cao tầng, nửa lỗ, dày tường
 const VFOV = (2 * Math.atan(Math.tan(deg(RAW_HFOV / 2)) * (9 / 16)) * 180) / Math.PI;
 
 // ---------------------------------------------------------------- thời gian (s)
@@ -45,20 +46,20 @@ const C = CTL;
 
 // ---------------------------------------------------------------- máy quay
 type Key = { t: number; p: V3; yaw: number; pitch: number; roll?: number };
-const SEAT: V3 = [0.7, 0.95, 1.22];
+const SEAT: V3 = [0.5, 0.95, 1.7];
 const KEYS: Key[] = [
-  { t: 0, p: [0.7, 0.17, 1.26], yaw: 25, pitch: 58 },
-  { t: 2.0, p: [0.7, 0.17, 1.26], yaw: 25, pitch: 58 },
-  { t: 2.9, p: [0.62, 0.36, 1.26], yaw: 0, pitch: -34, roll: -6 },
-  { t: 4.1, p: [0.62, 0.36, 1.26], yaw: 0, pitch: -34, roll: -6 },
-  { t: 4.9, p: [0.68, 0.62, 1.22], yaw: -4, pitch: -22 },
-  { t: 5.9, p: SEAT, yaw: -8, pitch: 0 },
-  { t: 6.6, p: SEAT, yaw: -14, pitch: 4 },
-  { t: 8.4, p: SEAT, yaw: -14, pitch: 4 },
-  { t: 9.9, p: SEAT, yaw: 104, pitch: -4 },
-  { t: 17.9, p: SEAT, yaw: 104, pitch: -4 },
-  { t: 19.6, p: SEAT, yaw: 30, pitch: 50 },
-  { t: 23.8, p: SEAT, yaw: 30, pitch: 50 },
+  { t: 0, p: [0.8, 0.17, 1.45], yaw: 28, pitch: 59 },
+  { t: 2.0, p: [0.8, 0.17, 1.45], yaw: 28, pitch: 59 },
+  { t: 2.9, p: [0.72, 0.36, 1.42], yaw: 0, pitch: -34, roll: -6 },
+  { t: 4.1, p: [0.72, 0.36, 1.42], yaw: 0, pitch: -34, roll: -6 },
+  { t: 4.9, p: [0.7, 0.62, 1.55], yaw: -4, pitch: -22 },
+  { t: 5.9, p: SEAT, yaw: -6, pitch: 1 },
+  { t: 6.6, p: SEAT, yaw: -10, pitch: 5 },
+  { t: 8.4, p: SEAT, yaw: -10, pitch: 5 },
+  { t: 9.9, p: SEAT, yaw: 135, pitch: -6 },
+  { t: 17.9, p: SEAT, yaw: 135, pitch: -6 },
+  { t: 19.6, p: SEAT, yaw: 18, pitch: 48 },
+  { t: 23.8, p: SEAT, yaw: 18, pitch: 48 },
 ];
 const camAt = (t: number) => {
   let i = 0; while (i < KEYS.length - 2 && t > KEYS[i + 1].t) i++;
@@ -87,14 +88,15 @@ const CameraRig: React.FC<{ t: number }> = ({ t }) => {
     gl.toneMapping = THREE.ACESFilmicToneMapping;
     gl.toneMappingExposure = 1.2;
     gl.outputColorSpace = THREE.SRGBColorSpace;
-    scene.fog = new THREE.FogExp2(0x0b0e0d, 0.055);
+    gl.localClippingEnabled = true;
+    scene.fog = new THREE.FogExp2(0x0b0e0d, 0.04);
     scene.background = new THREE.Color(0x050605);
     const { pos, yaw, pitch, roll } = camAt(t);
     const cam = camera as THREE.PerspectiveCamera;
     cam.position.set(...pos);
     cam.rotation.order = "YXZ";
     cam.rotation.set(deg(pitch), deg(yaw), deg(roll));
-    cam.fov = VFOV; cam.near = 0.03; cam.far = 120;
+    cam.fov = VFOV; cam.near = 0.03; cam.far = 160;
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld(true);
   }, [camera, gl, scene, t]);
@@ -102,7 +104,7 @@ const CameraRig: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // ---------------------------------------------------------------- tài nguyên
-type Assets = { body: THREE.Group; abel: THREE.Group; knife: THREE.Group; conc: { map: THREE.Texture; normal: THREE.Texture; rough: THREE.Texture } };
+type Assets = { body: THREE.Group; remy: THREE.Group; mari: THREE.Group; abel: THREE.Group; knife: THREE.Group; conc: { map: THREE.Texture; normal: THREE.Texture; rough: THREE.Texture } };
 const loadTex = (file: string, color = false) => new THREE.TextureLoader().loadAsync(staticFile(file)).then((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (color) t.colorSpace = THREE.SRGBColorSpace; return t; });
 const loadFbx = (file: string) => new Promise<THREE.Group>((res, rej) => { let g: THREE.Group | null = null; const mgr = new THREE.LoadingManager(() => res(g!)); mgr.onError = (u) => console.warn("thiếu file", u); new FBXLoader(mgr).load(staticFile(file), (x) => { g = x; }, undefined, rej); });
 const useAssets = () => {
@@ -110,8 +112,8 @@ const useAssets = () => {
   const [handle] = useState(() => delayRender("column assets", { timeoutInMilliseconds: 600000 }));
   useEffect(() => {
     (async () => {
-      const [body, abel, knife, map, normal, rough] = await Promise.all([loadFbx("mile14/talk-c.fbx"), loadFbx("column/abel-sit.fbx"), loadFbx("column/knife.fbx"), loadTex("column/conc-wall.jpg", true), loadTex("column/conc-normal.jpg"), loadTex("column/conc-roughness.jpg")]);
-      setObj({ body, abel, knife, conc: { map, normal, rough } }); continueRender(handle);
+      const [body, mari, abel, knife, map, normal, rough] = await Promise.all([loadFbx("mile14/talk-c.fbx"), loadFbx("column/mari.fbx"), loadFbx("column/abel-zombie.fbx"), loadFbx("column/knife.fbx"), loadTex("column/conc-wall.jpg", true), loadTex("column/conc-normal.jpg"), loadTex("column/conc-roughness.jpg")]);
+      setObj({ body, remy: SkeletonUtils.clone(body) as THREE.Group, mari, abel, knife, conc: { map, normal, rough } }); continueRender(handle);
     })();
   }, [handle]);
   return obj;
@@ -120,7 +122,7 @@ const solid = <T extends THREE.Material>(m: T): T => { m.transparent = false; m.
 
 // ---------------------------------------------------------------- bê tông
 const useConcrete = (c: Assets["conc"]) => useMemo(() => {
-  c.map.repeat.set(1, 1); c.normal.repeat.set(1.6, 1.6);
+  c.map.repeat.set(1, 1); c.normal.repeat.set(3, 3);
   return solid(new THREE.MeshStandardMaterial({ map: c.map, normalMap: c.normal, normalScale: new THREE.Vector2(0.25, 0.25), roughness: 0.92, metalness: 0.02, color: "#8f918d" }));
 }, [c]);
 const useLevelMats = (base: THREE.MeshStandardMaterial) => useMemo(() => Array.from({ length: 9 }, (_, i) => { const m = base.clone(); m.emissive = new THREE.Color("#2b3430").multiplyScalar(i === 0 ? 0 : 0.9 / (1 + 0.45 * i)); return solid(m); }), [base]);
@@ -128,7 +130,6 @@ const useLevelMats = (base: THREE.MeshStandardMaterial) => useMemo(() => Array.f
 const Box: React.FC<{ a: V3; b: V3; mat: THREE.Material }> = ({ a, b, mat }) => (
   <mesh position={[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]} material={mat}><boxGeometry args={[Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]), Math.abs(b[2] - a[2])]} /></mesh>
 );
-const H = 0.7, R = 2.2, WALL = 0.35; // nửa lỗ, nửa ô, dày tường
 // tấm sàn/trần có lỗ vuông giữa (bốn khối quanh lỗ)
 const Slab: React.FC<{ y0: number; y1: number; mat: THREE.Material }> = ({ y0, y1, mat }) => {
   const X = R + WALL;
@@ -141,14 +142,15 @@ const Slab: React.FC<{ y0: number; y1: number; mat: THREE.Material }> = ({ y0, y
 };
 // một tầng: sàn (y0), tường 2,6 m, trần dày 0,4; tầng 0 là ô của TÔI
 const Level: React.FC<{ k: number; mat: THREE.Material }> = ({ k, mat }) => {
-  const y0 = k * 3.0, X = R + WALL;
+  const y0 = k * LV, X = R + WALL;
   return <group>
-    <Slab y0={y0 - 0.4} y1={y0} mat={mat} />
-    <Box a={[-X, y0, -X]} b={[X, y0 + 2.6, -R]} mat={mat} />
-    <Box a={[-X, y0, R]} b={[X, y0 + 2.6, X]} mat={mat} />
-    <Box a={[-X, y0, -R]} b={[-R, y0 + 2.6, R]} mat={mat} />
-    <Box a={[R, y0, -R]} b={[X, y0 + 2.6, R]} mat={mat} />
-    <mesh position={[0.2, y0 + 2.57, 0.9]}><boxGeometry args={[1.2, 0.05, 0.12]} /><meshBasicMaterial color={new THREE.Color("#e8f4ee").multiplyScalar(1.5)} toneMapped={false} /></mesh>
+    <Slab y0={y0 - SL} y1={y0} mat={mat} />
+    <Box a={[-X, y0, -X]} b={[X, y0 + HT, -R]} mat={mat} />
+    <Box a={[-X, y0, R]} b={[X, y0 + HT, X]} mat={mat} />
+    <Box a={[-X, y0, -R]} b={[-R, y0 + HT, R]} mat={mat} />
+    <Box a={[R, y0, -R]} b={[X, y0 + HT, R]} mat={mat} />
+    <mesh position={[0.3, y0 + HT - 0.03, 1.1]}><boxGeometry args={[1.6, 0.05, 0.14]} /><meshBasicMaterial color={new THREE.Color("#e8f4ee").multiplyScalar(1.5)} toneMapped={false} /></mesh>
+    <mesh position={[-1.6, y0 + HT - 0.03, -1.4]}><boxGeometry args={[1.6, 0.05, 0.14]} /><meshBasicMaterial color={new THREE.Color("#e8f4ee").multiplyScalar(1.5)} toneMapped={false} /></mesh>
   </group>;
 };
 
@@ -160,50 +162,72 @@ const Paint48: React.FC = () => {
     c.strokeStyle = "#8c1512"; c.lineCap = "round";
     [[62, 175, 60, 4], [104, 180, 34, 3], [152, 178, 78, 5], [196, 176, 42, 4], [128, 182, 24, 3]].forEach(([x, y, l, w]) => { c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + l); c.stroke(); c.beginPath(); c.arc(x, y + l + 2, w * 0.7, 0, 7); c.fillStyle = "#8c1512"; c.fill(); });
   }, true), []);
-  return <mesh position={[0.9, 1.5, -R + 0.005]}><planeGeometry args={[0.8, 0.8]} /><meshStandardMaterial map={tex} roughness={0.7} alphaTest={0.5} side={THREE.DoubleSide} /></mesh>;
+  return <mesh position={[1.4, 1.75, -R + 0.005]}><planeGeometry args={[1.2, 1.2]} /><meshStandardMaterial map={tex} roughness={0.7} alphaTest={0.5} side={THREE.DoubleSide} /></mesh>;
 };
 
 // giường xi măng sát tường Nam (ABEL ngồi)
-export const BENCH = { x0: -1.95, x1: -0.35, z0: 1.55, z1: R, top: 0.44 };
+export const BENCH = { x0: -1.9, x1: -0.1, z0: 3.0, z1: R, top: 0.44 };
+
+// khuôn mặt thò ra: đầu của một người khác (Remy / Mari) ở tư thế gốc, nằm sấp nhìn xuống phía máy quay; thân cắt bỏ dưới cổ bằng mặt phẳng cắt (cổ ẩn sau mép sàn tầng trên)
+const KEEP_R = /Body|Eyes|Hair|Eyelashes/, KEEP_M = /Body|Hair|Eyelashes/;
+const Peek: React.FC<{ src: THREE.Group; pos: V3; yaw: number; vis: number; keep: RegExp }> = ({ src, pos, yaw, vis, keep }) => {
+  const q = useMemo(() => new THREE.Quaternion().setFromEuler(new THREE.Euler(deg(72), yaw, 0, "ZYX")), [yaw]);
+  const plane = useMemo(() => new THREE.Plane(), []);
+  const o = useMemo(() => {
+    const root = SkeletonUtils.clone(src) as THREE.Group;
+    root.updateMatrixWorld(true);
+    const h0 = (root.getObjectByName("mixamorigHead") as THREE.Bone).getWorldPosition(new THREE.Vector3());
+    root.scale.setScalar(1.85 / h0.y);
+    root.traverse((m) => {
+      const me = m as THREE.Mesh; if (!me.isMesh) return;
+      me.visible = keep.test(me.name); me.frustumCulled = false;
+      const fix = (x: THREE.Material) => { const tr = x.transparent; const c = solid(x.clone()) as THREE.MeshStandardMaterial; if (tr) c.alphaTest = 0.5; c.clippingPlanes = [plane]; if (c.map) { c.emissiveMap = c.map; c.emissive = new THREE.Color(0.3, 0.27, 0.26); } else c.emissive = new THREE.Color(0.12, 0.1, 0.09); return c; };
+      me.material = Array.isArray(me.material) ? me.material.map(fix) : fix(me.material);
+    });
+    root.updateMatrixWorld(true);
+    const hp = (root.getObjectByName("mixamorigHead") as THREE.Bone).getWorldPosition(new THREE.Vector3());
+    root.position.set(-hp.x, -hp.y, -hp.z);
+    return root;
+  }, [src, keep, plane]);
+  const P = new THREE.Vector3(pos[0], pos[1] + (vis - 1) * 0.4, pos[2]);
+  const n = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
+  plane.setFromNormalAndCoplanarPoint(n, P.clone().addScaledVector(n, -0.42));
+  if (vis < 0.001) return null;
+  return <group position={P.toArray()} quaternion={q}><primitive object={o} /></group>;
+};
 
 // ---------------------------------------------------------------- phòng
-const Cell: React.FC<{ t: number; conc: Assets["conc"] }> = ({ t, conc }) => {
+const Cell: React.FC<{ t: number; conc: Assets["conc"]; remySrc: THREE.Group; mariSrc: THREE.Group }> = ({ t, conc, remySrc, mariSrc }) => {
   const mat = useConcrete(conc);
   const mats = useLevelMats(mat);
   const li = lampI(t);
-  const lamp = useMemo(() => new THREE.PointLight("#dfeee6", 0, 11, 1.6), []);
-  lamp.intensity = 7.5 * li; lamp.position.set(0.2, 2.35, 0.9);
+  const lamp = useMemo(() => new THREE.PointLight("#dfeee6", 0, 14, 1.6), []);
+  lamp.intensity = 14 * li; lamp.position.set(0.3, HT - 0.3, 1.1);
+  const lamp2 = useMemo(() => new THREE.PointLight("#dfeee6", 0, 12, 1.6), []);
+  lamp2.intensity = 9 * li; lamp2.position.set(-1.6, HT - 0.3, -1.4);
   const tube = useMemo(() => new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }), []);
   tube.color.setRGB(1.6, 1.7, 1.65).multiplyScalar(li < 0.5 ? 0.04 : 1);
   const levels = [-8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8];
-  const Hd = (y: number, k: number, z: number, scale: number, vis: number) => vis > 0.001 ? (
-    <group key={k} position={[0.05 + k * 0.01, y + (vis - 1) * 0.28, z]} scale={scale * 1.25}>
-      <mesh scale={[0.1, 0.13, 0.11]}><sphereGeometry args={[1, 20, 16]} /><meshStandardMaterial color="#bdb5a8" roughness={0.7} emissive="#2e2b27" /></mesh>
-      <mesh position={[-0.042, -0.06, 0.074]} scale={[0.036, 0.03, 0.018]}><sphereGeometry args={[1, 12, 10]} /><meshBasicMaterial color="#010101" /></mesh>
-      <mesh position={[0.042, -0.06, 0.074]} scale={[0.036, 0.03, 0.018]}><sphereGeometry args={[1, 12, 10]} /><meshBasicMaterial color="#010101" /></mesh>
-      <mesh position={[0, -0.112, 0.07]} scale={[0.026, 0.034, 0.016]}><sphereGeometry args={[1, 12, 10]} /><meshBasicMaterial color="#030202" /></mesh>
-      <mesh position={[0, -0.075, 0.1]} scale={[0.016, 0.03, 0.02]}><sphereGeometry args={[1, 10, 8]} /><meshStandardMaterial color="#c4b3a0" roughness={0.7} /></mesh>
-      <mesh position={[0, -0.27, -0.1]} scale={[0.3, 0.14, 0.16]}><sphereGeometry args={[1, 14, 10]} /><meshStandardMaterial color="#0c0d0e" roughness={1} /></mesh>
-    </group>) : null;
   const peek = (a: number, b: number) => smooth(t, a, a + 0.6) * (1 - smooth(t, b, b + 0.4));
   return <group>
-    <primitive object={lamp} />
-    <mesh position={[0.2, 2.57, 0.9]}><boxGeometry args={[1.2, 0.05, 0.12]} /><primitive object={tube} attach="material" /></mesh>
+    <primitive object={lamp} /><primitive object={lamp2} />
+    <mesh position={[0.3, HT - 0.03, 1.1]}><boxGeometry args={[1.6, 0.05, 0.14]} /><primitive object={tube} attach="material" /></mesh>
+    <mesh position={[-1.6, HT - 0.03, -1.4]}><boxGeometry args={[1.6, 0.05, 0.14]} /><primitive object={tube} attach="material" /></mesh>
     <Level k={0} mat={mat} />
     {levels.map((k) => <Level key={k} k={k} mat={mats[Math.min(8, Math.abs(k))]} />)}
     <Paint48 />
     <Box a={[BENCH.x0, 0, BENCH.z0]} b={[BENCH.x1, BENCH.top, BENCH.z1]} mat={mat} />
-    {/* khuôn mặt thò ra mép lỗ ở tầng trên (mép Bắc lỗ sàn tầng 47, y 3.0) */}
-    {Hd(3.12, 1, -0.5, 1.0, peek(C.faceA, C.faceB))}
-    {Hd(6.12, 3, -0.45, 1.4, peek(C.faceA + 0.5, C.faceB - 0.2))}
+    {/* khuôn mặt tù nhân thò ra mép lỗ ở tầng trên (mặt Boss, nằm sấp nhìn xuống) */}
+    <Peek src={remySrc} pos={[0.2, LV + 0.02, -0.62]} yaw={-0.35} vis={peek(C.faceA, C.faceB)} keep={KEEP_R} />
+    <Peek src={mariSrc} pos={[-0.62, LV + 0.02, 0.15]} yaw={Math.PI / 2 - 0.5} vis={peek(C.faceA + 0.6, C.faceB - 0.2)} keep={KEEP_M} />
     {/* viên sỏi rơi xuống lỗ */}
-    {t > C.pebble && t < C.pebble + 1.4 && <mesh position={[0.45, -0.5 * 9.8 * (t - C.pebble) ** 2 * 0.5 + 0.02, 0.62]}><dodecahedronGeometry args={[0.012, 0]} /><meshStandardMaterial color="#77756f" roughness={1} /></mesh>}
+    {t > C.pebble && t < C.pebble + 1.4 && <mesh position={[0.55, -0.5 * 9.8 * (t - C.pebble) ** 2 * 0.5 + 0.02, 0.72]}><dodecahedronGeometry args={[0.012, 0]} /><meshStandardMaterial color="#77756f" roughness={1} /></mesh>}
   </group>;
 };
 
 // ---------------------------------------------------------------- ABEL (Mixamo „Boss", clip Sitting Idle, có xương trùng → đồng bộ như áo Cole)
 const ABEL_SCALE = 0.0092;
-const ABEL_POS: V3 = [-1.15, 0.06, 1.95]; // hông clip Sitting Idle cao 0,48 m → hông ở 0,54, đúng mặt giường (0,44) + 0,1
+const ABEL_POS: V3 = [-1.0, 0.0, 3.2]; // hông clip Sitting Idle cao 0,48 m → hông ở 0,54, đúng mặt giường (0,44) + 0,1
 const useAbel = (src: THREE.Group, knifeSrc: THREE.Group) => useMemo(() => {
   const root = SkeletonUtils.clone(src) as THREE.Group;
   root.traverse((o) => {
@@ -239,7 +263,6 @@ const Abel: React.FC<{ t: number; src: THREE.Group; knifeSrc: THREE.Group }> = (
   mixer.setTime(t % clip.duration);
   root.position.set(...ABEL_POS); root.rotation.set(0, Math.PI, 0);
   root.updateMatrixWorld(true);
-  for (const [n, list] of Object.entries(bones)) for (const b of list) if (b !== primary[n] && n !== "mixamorigHips") b.quaternion.copy(primary[n].quaternion);
   // mài dao: cẳng tay đẩy qua lại theo nhịp xoẹt xoẹt
   const sharp = smooth(t, C.scrapeA - 0.3, C.scrapeA) * (1 - smooth(t, C.scrapeB, C.scrapeB + 0.5));
   const ph = ((t - C.scrapeA) / C.stroke) * 2 * Math.PI;
@@ -253,6 +276,7 @@ const Abel: React.FC<{ t: number; src: THREE.Group; knifeSrc: THREE.Group }> = (
   const sp = Math.max(talk(C.line3, C.line3 + 1.9), talk(C.line5, C.line5 + 4.1));
   const hd = primary["mixamorigHead"], nk = primary["mixamorigNeck"];
   rotW(nk, X, -0.18 * smooth(t, C.kniveA, C.kniveB + 0.6) + 0.05 * sp * Math.sin(t * 9));
+  for (const [n, list] of Object.entries(bones)) for (const b of list) if (b !== primary[n] && n !== "mixamorigHips") b.quaternion.copy(primary[n].quaternion);
   root.updateMatrixWorld(true);
   kg.position.set(0, 7, 0); kg.rotation.set(0, 0, 0); // (căn chỉnh theo ảnh thử)
   void hd; void rest;
@@ -265,7 +289,7 @@ type FlashRef = { m: THREE.Matrix4; on: boolean; lp: THREE.Vector3; lt: THREE.Ve
 const Flashlight: React.FC<{ fref: FlashRef }> = ({ fref }) => {
   const { scene } = useThree();
   const g = useMemo(() => new THREE.Group(), []);
-  const light = useMemo(() => new THREE.SpotLight("#f4f6ff", 0, 40, deg(26), 0.85, 1.4), []);
+  const light = useMemo(() => new THREE.SpotLight("#f4f6ff", 0, 60, deg(26), 0.85, 1.4), []);
   useLayoutEffect(() => { scene.add(light.target); return () => { scene.remove(light.target); }; }, [scene, light]);
   const glow = useGlow();
   const body = useMemo(() => solid(new THREE.MeshStandardMaterial({ color: "#17181a", roughness: 0.45, metalness: 0.6 })), []);
@@ -335,7 +359,7 @@ const BodyRig: React.FC<{ t: number; src: THREE.Group; fref: FlashRef }> = ({ t,
   const kr = smooth(t, C.reachA, C.reachA + 0.7) * (1 - smooth(t, C.slip + 1.0, C.slip + 1.5));
   if (kr > 0) {
     const sl = smooth(t, C.slip - 0.15, C.slip + 0.25) * (1 - smooth(t, C.slip + 0.55, C.slip + 0.95));
-    const edge: Pose = { w: new THREE.Vector3(0.56 - 0.02 * sl, 0.035 - 0.07 * sl, 0.83 - 0.1 * sl), f: nrm(new THREE.Vector3(0, -0.85 * sl, -1)), n: down.clone(), g: lerp(0.15, 0.4, sl), th: 0.2 };
+    const edge: Pose = { w: new THREE.Vector3(0.64 - 0.02 * sl, 0.035 - 0.07 * sl, 0.93 - 0.1 * sl), f: nrm(new THREE.Vector3(0, -0.85 * sl, -1)), n: down.clone(), g: lerp(0.15, 0.4, sl), th: 0.2 };
     pR = blend(pR, edge, kr);
   }
   // H1.03: tay trái chống sàn lúc ngồi dậy
@@ -389,7 +413,7 @@ export const ColumnP1Raw: React.FC<{ at?: number; probe?: number[]; zoom?: numbe
       {assets && <ThreeCanvas width={width} height={height} gl={{ antialias: true }} camera={{ fov: VFOV, near: 0.03, far: 120 }}>
         <CameraRig t={t} />
         <hemisphereLight args={["#6b7a72", "#0c0d0c", 0.35]} />
-        <Cell t={t} conc={assets.conc} />
+        <Cell t={t} conc={assets.conc} remySrc={assets.remy} mariSrc={assets.mari} />
         <Abel t={t} src={assets.abel} knifeSrc={assets.knife} />
         <BodyRig t={t} src={assets.body} fref={fref} />
         <Flashlight fref={fref} />
