@@ -12,7 +12,7 @@ export PATH="/opt/homebrew/opt/ffmpeg-full/bin:/opt/homebrew/bin:/usr/local/bin:
 command -v node >/dev/null && command -v ffmpeg >/dev/null || fail "Thiếu node/ffmpeg (brew install node ffmpeg-full)"
 python3 -c "import numpy" 2>/dev/null || { say "Cài numpy"; python3 -m pip install --user numpy || fail "Không cài được numpy"; }
 [ -d node_modules ] || { say "npm ci (lần đầu)"; npm ci || fail "npm ci lỗi"; }
-for f in public/column/abel-sit.fbx public/column/knife.fbx public/column/conc-wall.jpg public/column/conc-normal.jpg public/mile14/talk-c.fbx audio/column-p1/01-me.mp3; do
+for f in public/column/abel-zombie.fbx public/column/mari.fbx public/column/knife.fbx public/column/conc-wall.jpg public/column/conc-normal.jpg public/mile14/talk-c.fbx audio/column-p1/01-me.mp3; do
   [ -f "$f" ] || fail "Thiếu file $f (giải nén gói mô hình + giọng vào thư mục dự án)"
 done
 
