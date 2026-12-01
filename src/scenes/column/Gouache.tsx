@@ -5,6 +5,7 @@ import { useThree } from "@react-three/fiber";
 import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, continueRender, delayRender, useCurrentFrame, useVideoConfig } from "remotion";
+import { ColumnP1Raw } from "./Cell";
 import { CTL as C, COL_FPS, CameraRig, Cell, VFOV, camAt, loadTex, smooth, type Assets } from "./Cell";
 import { Cap, Defs, Man, NS, mul, type Pose, type Variant } from "../../stile2/Neu";
 
@@ -206,3 +207,25 @@ export const ColumnP1Gouache: React.FC<{ at?: number; probe?: number[] }> = ({ a
     </AbsoluteFill>
   );
 };
+
+// Nhân vật 3D (ABEL zombie, Look Around) + nhìn D: nét cọ, giảm bão hoà, vignette 60 %, hạt 28 %
+export const ColumnP1Paint3D: React.FC<{ at?: number; probe?: number[] }> = ({ at, probe }) => (
+  <AbsoluteFill style={{ background: "#0f1314" }}>
+    <svg width={0} height={0} style={{ position: "absolute" }}>
+      <defs>
+        <filter id="paintAll" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="4" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+    </svg>
+    <AbsoluteFill style={{ filter: "url(#paintAll) saturate(0.74) contrast(1.06) sepia(0.12)" }}>
+      <ColumnP1Raw at={at} probe={probe} />
+    </AbsoluteFill>
+    <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+      <Defs s={S} />
+      <rect width={1920} height={1080} fill="url(#vig)" opacity={0.6} />
+      <rect width={1920} height={1080} filter="url(#grain)" opacity={0.28} style={{ mixBlendMode: "multiply" }} />
+    </svg>
+  </AbsoluteFill>
+);
