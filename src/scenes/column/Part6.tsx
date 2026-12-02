@@ -21,7 +21,7 @@ export const P6_FPS = 30;
 // scripts/column_p6_assets.py đọc khối này bằng regex (JSON)
 export const CTL6 = {
   "dur": 23.0,
-  "grabA": 0.9, "knifeA": 2.0, "line1": 4.0, "pullA": 4.4, "pullB": 7.2, "sitA": 7.8, "line2": 8.2, "showA": 9.0,
+  "grabA": 0.9, "knifeA": 2.0, "line1": 4.0, "pullA": 3.6, "pullB": 7.2, "sitA": 7.8, "line2": 8.2, "showA": 9.0,
   "compareA": 11.0, "zoomA": 13.0, "giggle": 15.0, "peekA": 15.2, "peekB": 17.8, "paperA": 17.0, "landA": 19.4, "textA": 20.0, "redA": 20.5
 };
 const C = CTL6;
@@ -29,9 +29,16 @@ export const COLP6_DURATION_S = C.dur;
 const ABEL_SC = 0.92;
 
 // ---------------------------------------------------------------- ABEL
-const abelHip = (t: number): V3 => {
+const abelHip0 = (t: number): V3 => {
   const k = kf(t, [[0, 1.08, 0.55, 1.0], [0.8, 1.0, 0.18, 1.0], [C.pullA, 1.0, 0.18, 1.0], [C.pullA + 1.5, 1.35, 0.3, 1.0], [C.pullB, 1.8, 0.24, 1.55], [C.sitA, 1.85, 0.2, 1.7], [C.sitA + 1.0, 1.85, 0.15, 1.75], [30, 1.85, 0.15, 1.75]]);
   return [k[0], k[1], k[2]];
+};
+const shaftK = (t: number) => smooth(t, 1.0, 1.3) * (1 - smooth(t, 5.2, 6.2));
+const abelHip = (t: number): V3 => {
+  const h0 = abelHip0(t), k = shaftK(t);
+  if (k < 0.001) return h0;
+  const cp = camPos(t);
+  return mixP(h0, [cp[0] - 0.1, cp[1] - 1.1, cp[2] - 0.6], k);
 };
 const wristT = (t: number): V3 => {
   const h = abelHip(t);
@@ -67,7 +74,8 @@ const ikArm = (target: THREE.Vector3, hip: V3, ry: number, lean: number, twist: 
   }
   return a;
 };
-const abelLean = (t: number) => {
+const abelLean = (t: number) => abelLean0(t) * (1 - shaftK(t));
+const abelLean0 = (t: number) => {
   const hang = 1 - smooth(t, C.pullA, C.pullB);
   const lie = smooth(t, C.pullB - 0.4, C.pullB) * (1 - smooth(t, C.sitA, C.sitA + 0.9));
   return lerp(0.1, -1.15, smooth(t, 0, 0.6)) * hang + (1 - hang) * (-1.3 * lie + 0.15 * (1 - lie)) + Math.sin(t * 5) * 0.03 * lie;
@@ -76,7 +84,7 @@ const abelLean = (t: number) => {
 // ---------------------------------------------------------------- máy quay
 function camPos(t: number): V3 {
   const k = kf(t, [
-    [0, 3.1, 0.55, 1.1], [1.0, 1.85, 0.36, 1.0], [C.pullA, 1.85, 0.36, 1.0], [C.pullB, 2.5, 0.3, 1.2], [C.sitA, 2.55, 0.5, 1.2],
+    [0, 3.1, 0.55, 1.1], [0.9, 1.85, 0.36, 1.0], [1.1, 1.7, 0.2, 1.0], [2.4, 1.3, -4.5, 1.0], [3.6, 1.3, -4.9, 1.0], [6.0, 1.7, 0.3, 1.0], [C.pullB, 2.5, 0.3, 1.2], [C.sitA, 2.55, 0.5, 1.2],
     [C.peekA, 2.55, 0.55, 1.2], [C.peekA + 0.7, 2.5, 0.7, 1.3], [C.peekB, 2.4, 0.7, 1.3], [C.peekB + 0.8, 2.5, 0.55, 1.2], [30, 2.5, 0.55, 1.2],
   ].map(([a, x, y, z]) => [a, x, y, z]));
   return [k[0], k[1], k[2]];
@@ -93,10 +101,11 @@ const knifeAt = (t: number): V3 => {
   const tt = Math.max(0, t - C.knifeA);
   return [h.x - 0.1 * tt, h.y - 4.9 * tt * tt, h.z];
 };
+const shaftT = (t: number): V3 => { const c = camPos(t); return [c[0] - 0.1, c[1] - 1.5, c[2] - 0.7]; };
 const camTarget = (t: number): V3 => {
   const hd = abelHeadP(t);
   const keys: [number, V3][] = [
-    [0, [1.0, 0.45, 1.0]], [0.9, [1.0, 0.25, 1.0]], [1.8, [1.0, 0.25, 1.0]], [2.4, [0.9, -1.5, 1.0]], [3.4, [0.9, -1.5, 1.0]], [4.0, [1.0, 0.3, 1.0]], [C.pullB - 0.3, [1.6, 0.3, 1.3]],
+    [0, [1.0, 0.45, 1.0]], [0.9, [1.0, 0.25, 1.0]], [1.3, shaftT(t)], [5.4, shaftT(t)], [6.4, [1.5, 0.3, 1.2]], [C.pullB - 0.3, [1.6, 0.3, 1.3]],
     [C.pullB + 0.2, [1.9, 2.8, 1.3]], [C.sitA, hd], [C.compareA - 0.3, hd], [C.compareA + 0.3, [1.9, 0.15, 1.3]], [C.peekA - 0.3, [1.9, 0.15, 1.3]], [C.peekA + 0.6, [-0.1, 3.1, -1.2]],
     [C.peekB, [-0.1, 3.1, -1.2]], [C.peekB + 0.5, paper3(t).p], [C.landA, paper3(t).p], [C.landA + 0.6, [2.1, 0.05, 1.2]], [30, [2.05, 0.1, 1.15]],
   ];
@@ -169,7 +178,7 @@ const World: React.FC<{ t: number }> = ({ t }) => {
   const abel = {
     lean, twist: 0, hx: 0.2 - 0.2 * sat, hy: Math.sin(t * 0.8) * 0.1, hz: 0,
     aR: [aR[0] + tremble, aR[1], aR[2]] as V3, aL: [-0.3 - 1.2 * (1 - smooth(t, C.pullA, C.pullA + 0.3)) * smooth(t, 0.3, 0.8), 0.3, -0.5] as V3,
-    lR: (sit > 0.5 ? [-1.25, -0.07, 0.6, 0] : [0, 0, 0, 0]) as any, lL: (sit > 0.5 ? [-1.2, 0.07, 0.75, 0] : [0.3, 0, 0.2, 0]) as any,
+    lR: (sit > 0.5 ? [-1.25, -0.07, 0.6, 0] : [0, 0, 0, 0]) as any, lL: (sit > 0.5 ? [-1.2, 0.07, 0.75, 0] : shaftK(t) > 0.5 ? [0.05, 0, 0.05, 0] : [0.3, 0, 0.2, 0]) as any,
     mouth: spk, blink: (t * 0.9) % 3.4 < 0.12 ? 0.1 : 1, eye: [Math.sin(t * 1.3) * 0.3, -0.3], brows: t < C.pullB ? 1 : 0.5, knife,
   };
   // ----- tay TÔI
@@ -245,6 +254,13 @@ const Overlay: React.FC<{ t: number }> = ({ t }) => {
   const beamOn = sec(t, 0, 30);
   void beamOn;
   const dark = 0.4;
+  const vy = (camPos(t + 0.05)[1] - camPos(t - 0.05)[1]) / 0.1;
+  const sp = Math.min(1, Math.abs(vy) / 4);
+  const streaks = sp > 0.05 ? Array.from({ length: 22 }, (_, i) => {
+    const r1 = Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1, r2 = Math.abs(Math.sin(i * 78.233) * 12345.6) % 1;
+    const y0 = ((r2 * 1400 + t * 1800 * (vy < 0 ? -1 : 1) * (0.6 + r1)) % 1400 + 1400) % 1400 - 160;
+    return <rect key={i} x={120 + r1 * 1680} y={y0} width={3} height={120 + 260 * sp} fill="#cfd6d6" opacity={0.28 * sp} />;
+  }) : null;
   return (
     <svg width={W} height={HH} viewBox={`0 0 ${W} ${HH}`} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
       <defs>
@@ -257,6 +273,7 @@ const Overlay: React.FC<{ t: number }> = ({ t }) => {
       {t >= C.compareA - 0.5 && <ellipse cx={W / 2} cy={HH / 2 - 100} rx={680} ry={480} fill="url(#fl6)" opacity={0.45} style={{ mixBlendMode: "screen" }} />}
       {showPapers && <>{text(mPos.x, mPos.y, ["DON'T SLEEP", "NEAR YOUR", "CELLMATE."], fa)}{text(aPos.x, aPos.y, ["DON'T SLEEP", "NEAR YOUR", "CELLMATE."], fa)}</>}
       {t > C.textA && text(960, 540, ["GOODNIGHT,", "48."], l3, -4, 0.05)}
+      {streaks}
       <rect width={W} height={HH} fill="url(#vig6)" opacity={0.65} />
     </svg>
   );

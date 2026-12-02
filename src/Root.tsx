@@ -90,7 +90,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Column-P1-Toon-Probe" component={ColumnP1Toon} defaultProps={{ probe: [0.6, 3.2, 5.2, 7.0, 12.0, 14.5, 18.5, 21.5] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P2-Toon" component={ColumnP2Toon} durationInFrames={Math.round(COLP2_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P6-Toon" component={ColumnP6Toon} durationInFrames={Math.round(COLP6_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
-    <Composition id="Column-P6-Toon-Probe" component={ColumnP6Toon} defaultProps={{ probe: [15.8, 16.2, 16.6, 17.0, 17.4, 18.6, 19.6, 22.4] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P6-Toon-Probe" component={ColumnP6Toon} defaultProps={{ probe: [0.6, 1.4, 1.9, 2.6, 3.4, 4.2, 5.0, 5.8] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P5-Toon" component={ColumnP5Toon} durationInFrames={Math.round(COLP5_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P5-Toon-Probe" component={ColumnP5Toon} defaultProps={{ probe: [1.2, 3.0, 9.0, 10.0, 11.0, 11.8, 12.6, 18.8] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P4-Toon" component={ColumnP4Toon} durationInFrames={Math.round(COLP4_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
