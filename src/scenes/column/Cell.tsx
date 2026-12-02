@@ -170,13 +170,13 @@ const Level: React.FC<{ k: number; mat: THREE.Material }> = ({ k, mat }) => {
 };
 
 // số 48 sơn đỏ chảy giọt trên tường Bắc
-const Paint48: React.FC = () => {
+const Paint48: React.FC<{ num?: string }> = ({ num = "48" }) => {
   const tex = useMemo(() => canvasTex(256, 256, (c) => {
     c.clearRect(0, 0, 256, 256);
-    c.fillStyle = "#c4231d"; c.font = "bold 190px 'DejaVu Sans'"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("48", 128, 112);
+    c.fillStyle = "#c4231d"; c.font = "bold 190px 'DejaVu Sans'"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `bold ${num.length > 2 ? 140 : 190}px 'DejaVu Sans'`; c.fillText(num, 128, 112);
     c.strokeStyle = "#8c1512"; c.lineCap = "round";
     [[62, 175, 60, 4], [104, 180, 34, 3], [152, 178, 78, 5], [196, 176, 42, 4], [128, 182, 24, 3]].forEach(([x, y, l, w]) => { c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + l); c.stroke(); c.beginPath(); c.arc(x, y + l + 2, w * 0.7, 0, 7); c.fillStyle = "#8c1512"; c.fill(); });
-  }, true), []);
+  }, true), [num]);
   return <mesh position={[1.4, 1.75, -R + 0.005]}><planeGeometry args={[1.2, 1.2]} /><meshStandardMaterial map={tex} roughness={0.7} alphaTest={0.5} side={THREE.DoubleSide} /></mesh>;
 };
 
@@ -227,7 +227,7 @@ const Peek: React.FC<{ src: THREE.Group; pos: V3; yaw: number; vis: number; t: n
 };
 
 // ---------------------------------------------------------------- phòng
-export const Cell: React.FC<{ t: number; conc: Assets["conc"]; lookA?: THREE.Group; lookB?: THREE.Group; toon?: boolean }> = ({ t, conc, lookA, lookB, toon }) => {
+export const Cell: React.FC<{ t: number; conc: Assets["conc"]; lookA?: THREE.Group; lookB?: THREE.Group; toon?: boolean; num?: string }> = ({ t, conc, lookA, lookB, toon, num }) => {
   const mat0 = useConcrete(conc);
   const mats0 = useLevelMats(mat0);
   const tm = useMemo(() => toon ? Array.from({ length: 17 }, (_, i) => makeRoomMat(i - 8)) : null, [toon]);
@@ -251,7 +251,7 @@ export const Cell: React.FC<{ t: number; conc: Assets["conc"]; lookA?: THREE.Gro
     {toon && <CornerLamps li={li} />}
     <Level k={0} mat={mat} />
     {levels.map((k) => <Level key={k} k={k} mat={tm ? tm[k + 8] : mats[Math.min(8, Math.abs(k))]} />)}
-    <Paint48 />
+    <Paint48 num={num} />
     <Box a={[BENCH.x0, 0, BENCH.z0]} b={[BENCH.x1, BENCH.top, BENCH.z1]} mat={mat} />
     {/* khuôn mặt tù nhân thò ra mép lỗ ở tầng trên (mặt Boss, nằm sấp nhìn xuống) */}
     {lookA && <Peek src={lookA} pos={[0.45, LV, -1.45]} yaw={0.2} vis={peek(C.faceA, C.faceB)} t={t} off={0} />}

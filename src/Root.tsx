@@ -20,6 +20,7 @@ import { Mile14LotRaw, LOT_DURATION_S, C08C_DURATION_S, ARRIVE_DURATION_S, C15L_
 import { NeuStill, NEU_IDS, NEU_VIEWS } from "./stile2/Neu";
 import { ColumnP1Gouache, ColumnP1Paint3D } from "./scenes/column/Gouache";
 import { ColumnP1Toon } from "./scenes/column/Toon";
+import { ColumnP7Toon, COLP7_DURATION_S } from "./scenes/column/Part7";
 import { ColumnP6Toon, COLP6_DURATION_S } from "./scenes/column/Part6";
 import { ColumnP5Toon, COLP5_DURATION_S } from "./scenes/column/Part5";
 import { ColumnP4Toon, COLP4_DURATION_S } from "./scenes/column/Part4";
@@ -89,6 +90,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Column-P1-Toon" component={ColumnP1Toon} durationInFrames={Math.round(COL_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P1-Toon-Probe" component={ColumnP1Toon} defaultProps={{ probe: [0.6, 3.2, 5.2, 7.0, 12.0, 14.5, 18.5, 21.5] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P2-Toon" component={ColumnP2Toon} durationInFrames={Math.round(COLP2_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P7-Toon" component={ColumnP7Toon} durationInFrames={Math.round(COLP7_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P7-Toon-Probe" component={ColumnP7Toon} defaultProps={{ probe: [2.5, 3.5, 4.6, 12.0, 13.5, 15.0, 17.5, 21.0] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P6-Toon" component={ColumnP6Toon} durationInFrames={Math.round(COLP6_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P6-Toon-Probe" component={ColumnP6Toon} defaultProps={{ probe: [1.2, 1.5, 1.8, 2.2, 3.0, 4.4, 5.2, 5.7] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P5-Toon" component={ColumnP5Toon} durationInFrames={Math.round(COLP5_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
