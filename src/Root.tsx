@@ -21,6 +21,7 @@ import { NeuStill, NEU_IDS, NEU_VIEWS } from "./stile2/Neu";
 import { ColumnP1Gouache, ColumnP1Paint3D } from "./scenes/column/Gouache";
 import { ColumnP1Toon } from "./scenes/column/Toon";
 import { ColumnP7Toon, COLP7_DURATION_S } from "./scenes/column/Part7";
+import { ColumnP8Card, ColumnP8Toon, COLP8_DURATION_S } from "./scenes/column/Part8";
 import { ColumnP6Toon, COLP6_DURATION_S } from "./scenes/column/Part6";
 import { ColumnP5Toon, COLP5_DURATION_S } from "./scenes/column/Part5";
 import { ColumnP4Toon, COLP4_DURATION_S } from "./scenes/column/Part4";
@@ -92,6 +93,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Column-P2-Toon" component={ColumnP2Toon} durationInFrames={Math.round(COLP2_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P7-Toon" component={ColumnP7Toon} durationInFrames={Math.round(COLP7_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P7-Toon-Probe" component={ColumnP7Toon} defaultProps={{ probe: [2.5, 3.5, 4.6, 12.0, 13.5, 15.0, 17.5, 21.0] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P8-Toon" component={ColumnP8Toon} durationInFrames={Math.round(COLP8_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P8-Card" component={ColumnP8Card} durationInFrames={1} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P8-Toon-Probe" component={ColumnP8Toon} defaultProps={{ probe: [20.0, 20.2, 20.4, 20.8, 21.2, 21.6, 21.7, 9.6] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P6-Toon" component={ColumnP6Toon} durationInFrames={Math.round(COLP6_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P6-Toon-Probe" component={ColumnP6Toon} defaultProps={{ probe: [1.2, 1.5, 1.8, 2.2, 3.0, 4.4, 5.2, 5.7] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P5-Toon" component={ColumnP5Toon} durationInFrames={Math.round(COLP5_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
