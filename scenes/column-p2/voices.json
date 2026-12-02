@@ -1,0 +1,52 @@
+{
+  "scene": "column-p2",
+  "language": "en",
+  "speakers": {
+    "UPPER": {
+      "figure": "upper",
+      "voice_id": "IRHApOXLvnW57QJPQH2P",
+      "source": "bibliothek",
+      "library_voice_id": "IRHApOXLvnW57QJPQH2P",
+      "public_owner_id": "7f002cc08b25f133975f64e7400e04182de633b1fc447e277e57871888ffead6",
+      "name": "Adam - American, Dark and Tough",
+      "gender": "male",
+      "age": "middle_aged",
+      "accent": "american",
+      "language": "en",
+      "descriptive": "intense",
+      "persona": "tù nhân tầng 47, giận dữ vì mất đĩa ăn",
+      "score": 14,
+      "preview_url": "https://api.us.elevenlabs.io/v1/voices/IRHApOXLvnW57QJPQH2P/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiNEdXZzBVd1FLWGJpVkZPMFRybDRqTURTVGI4MiIsImZpbGVuYW1lIjoiNzc1ODgyMmYtYzk4Yy00ZGI5LWFiMGEtMTg2YjZhMTNiZTFhLm1wMyIsInRpbWVzdGFtcCI6MTc5NjE1ODgwMDAwMDAwMH0%3D"
+    },
+    "ABEL": {
+      "figure": "abel",
+      "voice_id": "2tTjAGX0n5ajDmazDcWk",
+      "source": "vorgegeben",
+      "name": "Ezekiel Wren – The Voice Beneath the Floorboards",
+      "labels": {
+        "accent": "american",
+        "gender": "male",
+        "descriptive": "raspy",
+        "language": "en",
+        "age": "old",
+        "use_case": "narrative_story"
+      },
+      "persona": "Abel, tù nhân lâu năm, khàn, mệt mỏi, đáng sợ"
+    },
+    "ME": {
+      "figure": "me",
+      "voice_id": "3XOBzXhnDY98yeWQ3GdM",
+      "source": "vorgegeben",
+      "name": "Brayden - Conversational Older Teen",
+      "labels": {
+        "gender": "male",
+        "language": "en",
+        "accent": "american",
+        "descriptive": "casual",
+        "use_case": "conversational",
+        "age": "young"
+      },
+      "persona": "TÔI ~25 tuổi, tỉnh dậy trong cột tù"
+    }
+  }
+}

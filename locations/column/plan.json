@@ -1,0 +1,289 @@
+{
+ "id": "column",
+ "name": "The Column · ô tầng 48 (6,8 × 6,8 × 3,0 m, cột tù thẳng đứng)",
+ "units": "mét",
+ "size": {
+  "w": 6.8,
+  "d": 6.8,
+  "h": 3.0
+ },
+ "draw_scale": 100,
+ "draw_outside": [
+  0.5,
+  0.5,
+  0.5,
+  0.5
+ ],
+ "origin": "Góc Tây-Nam trong ô (sàn = 0). Toạ độ cảnh (x Đông, z Nam) → plan: X = x + 3,4 ; Y = 3,4 − z. Máy quay yaw 0 nhìn Bắc (−z).",
+ "yaw_note": "0° = Bắc (tường có đồng hồ đếm ngược), +90° = Tây (trong cảnh: yaw dương quay trái), ±180° = Nam (giường xi măng của ABEL)",
+ "walls": [
+  {
+   "id": "nord",
+   "name": "Tường Bắc",
+   "from": [
+    0,
+    6.8
+   ],
+   "to": [
+    6.8,
+    6.8
+   ],
+   "thickness": 0.35,
+   "material": "khối bê tông xám-xanh, hai tầng màu (trên #686E73, dưới #46524D cao 1,1 m)",
+   "note": "Bảng đồng hồ đếm ngược treo ở x −1,6 / cao 2,2 m (từ 20,5 s)."
+  },
+  {
+   "id": "sued",
+   "name": "Tường Nam",
+   "from": [
+    0,
+    0
+   ],
+   "to": [
+    6.8,
+    0
+   ],
+   "thickness": 0.35,
+   "material": "khối bê tông xám-xanh, hai tầng màu (trên #686E73, dưới #46524D cao 1,1 m)",
+   "note": "Giường xi măng của ABEL áp tường này (x −1,9…−0,1)."
+  },
+  {
+   "id": "ost",
+   "name": "Tường Đông",
+   "from": [
+    6.8,
+    0
+   ],
+   "to": [
+    6.8,
+    6.8
+   ],
+   "thickness": 0.35,
+   "material": "khối bê tông xám-xanh, hai tầng màu (trên #686E73, dưới #46524D cao 1,1 m)",
+   "note": "Đèn báo đỏ nhấp nháy trên tường (từ 20,3 s)."
+  },
+  {
+   "id": "west",
+   "name": "Tường Tây",
+   "from": [
+    0,
+    0
+   ],
+   "to": [
+    0,
+    6.8
+   ],
+   "thickness": 0.35,
+   "material": "khối bê tông xám-xanh, hai tầng màu (trên #686E73, dưới #46524D cao 1,1 m)",
+   "note": "Trơn, đèn lồng nhỏ ở góc."
+  }
+ ],
+ "doors": [],
+ "windows": [],
+ "stairs": [],
+ "stairs_note": "Không cửa, không cầu thang: lối duy nhất là lỗ vuông ±1,15 m giữa sàn/trần, thông các ô trên (tầng 49…56, nhìn thấy các khung sáng chồng lên) và các ô dưới (47…40, thấy bàn tay tù nhân bám mép lỗ 2 tầng dưới). Thức ăn thả xuống qua lỗ trên bệ — đồng hồ 90 s.",
+ "ceiling_objects": [
+  {
+   "id": "loch",
+   "type": "Lỗ vuông trần/sàn, nửa cạnh 1,15 m, tâm ô",
+   "pos": [
+    3.4,
+    3.4,
+    3.0
+   ],
+   "note": "Sau lỗ: ô tầng trên có người ngó ra; 3 tầng trên cùng thấy ánh sáng. Bệ thức ăn đi xuống dọc 4 sợi xích ở các góc lỗ (từ 19,8 s)."
+  },
+  {
+   "id": "den-ong",
+   "type": "Đèn huỳnh quang",
+   "pos": [
+    4.9,
+    0.1,
+    2.97
+   ],
+   "note": "và đèn thứ hai ở (1.8, 5.4)"
+  }
+ ],
+ "furniture": [
+  {
+   "id": "giuong",
+   "type": "Giường xi măng của ABEL",
+   "x": 1.5,
+   "y": 0.0,
+   "w": 1.8,
+   "d": 0.4,
+   "h": 0.44,
+   "seat": [
+    2.4,
+    0.25
+   ],
+   "note": "ABEL ngồi mép giường lúc đầu (hông ở x −1,0 / z 3,15)."
+  },
+  {
+   "id": "loch-sàn",
+   "type": "Lỗ sàn (không bước vào)",
+   "x": 2.25,
+   "y": 2.25,
+   "w": 2.3,
+   "d": 2.3,
+   "h": 0.01,
+   "note": "Nửa cạnh 1,15 m; không ai được bước lên."
+  }
+ ],
+ "characters": {
+  "ICH": {
+   "figure": "pov",
+   "radius": 0.25,
+   "note": "TÔI ngồi bệt gần mép lỗ ở (x 0,5 / z 2,05) → plan (3,9 ; 1,35); tầm mắt 0,95 m. Có lúc bò sát mép lỗ nằm sấp để nhìn xuống.",
+   "start": [
+    3.9,
+    1.35
+   ]
+  },
+  "ABEL": {
+   "figure": "toon",
+   "radius": 0.25,
+   "seat": "giuong",
+   "note": "ABEL đứng dậy, đi tới chỗ TÔI, nắm cổ tay, đẩy ra, ra hiệu 3 ngón.",
+   "start": [
+    2.4,
+    0.25
+   ]
+  }
+ },
+ "paths": [
+  {
+   "id": "abel-den-toi",
+   "who": "ABEL",
+   "lines": "04",
+   "time": "5,8–8,6 s",
+   "t0": 5.8,
+   "t1": 8.6,
+   "points": [
+    [
+     2.4,
+     0.25
+    ],
+    [
+     2.5,
+     1.0
+    ],
+    [
+     3.7,
+     1.4
+    ],
+    [
+     4.4,
+     1.65
+    ]
+   ],
+   "note": "đứng dậy khỏi giường, vòng qua cạnh lỗ (không bước lên lỗ), tới sát bên phải TÔI."
+  },
+  {
+   "id": "abel-ra-mep",
+   "who": "ABEL",
+   "lines": "07",
+   "time": "21,4–22,4 s",
+   "t0": 21.4,
+   "t1": 22.4,
+   "points": [
+    [
+     4.4,
+     1.65
+    ],
+    [
+     4.3,
+     1.95
+    ]
+   ],
+   "note": "bước tới mép lỗ nhìn xuống, bệ thức ăn sắp tới (đứng ngoài lỗ ≥ 0,25 m)."
+  }
+ ],
+ "cameras": [
+  {
+   "id": "P2-A",
+   "lines": "01–02",
+   "time": "0,0–3,0 s",
+   "t0": 0.0,
+   "t1": 3.0,
+   "pos": [
+    3.9,
+    1.35,
+    0.95
+   ],
+   "yaw": [
+    18,
+    10
+   ],
+   "pitch": 48,
+   "fov": 115,
+   "sees": "Ngửa nhìn lỗ trần: chiếc đĩa rơi từ tầng trên xuống qua lỗ, tiếng quát 'That's my plate!'.",
+   "hands": "Hai tay hạ ngoài khung; tay phải có đèn pin buông xuống."
+  },
+  {
+   "id": "P2-B",
+   "lines": "03",
+   "time": "5,4–9,0 s",
+   "t0": 5.4,
+   "t1": 9.0,
+   "pos": [
+    3.9,
+    1.35,
+    0.95
+   ],
+   "yaw": [
+    10,
+    5
+   ],
+   "pitch": -52,
+   "fov": 115,
+   "sees": "Bò sát mép lỗ, nhìn xuống 2 tầng: bàn tay tù nhân bám mép lỗ dưới, đèn pin rọi.",
+   "hands": "Tay phải giơ đèn pin rọi xuống; tay trái chống mép lỗ."
+  },
+  {
+   "id": "P2-C",
+   "lines": "04–05",
+   "time": "9,0–14,5 s",
+   "t0": 9.0,
+   "t1": 14.5,
+   "pos": [
+    3.9,
+    1.35,
+    0.95
+   ],
+   "yaw": [
+    -20,
+    -60
+   ],
+   "pitch": 0,
+   "fov": 115,
+   "sees": "ABEL tới gần, nắm cổ tay, TÔI đẩy ông ra.",
+   "hands": "Cổ tay phải bị nắm; hai tay đẩy ngực ABEL."
+  },
+  {
+   "id": "P2-D",
+   "lines": "06–07",
+   "time": "14,5–24,8 s",
+   "t0": 14.5,
+   "t1": 24.8,
+   "pos": [
+    3.9,
+    1.35,
+    0.95
+   ],
+   "yaw": [
+    -10,
+    150
+   ],
+   "pitch": 40,
+   "fov": 115,
+   "sees": "ABEL giơ 3 ngón; tường rung, xích tuột xuống, đèn đỏ nháy, đồng hồ 90 giây.",
+   "hands": "Tay ra ngoài khung."
+  }
+ ],
+ "moves": [],
+ "outside": {
+  "thời gian": "không có ngày/đêm",
+  "ánh sáng": "đèn tuýp trên trần + 4 đèn lồng nhỏ ở góc; đèn đỏ nháy trên tường Đông từ 20,3 s"
+ }
+}

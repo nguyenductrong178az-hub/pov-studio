@@ -1,0 +1,201 @@
+{
+  "scene": "column-p2",
+  "tts_model": "eleven_v4",
+  "lines": [
+    {
+      "n": 1,
+      "id": "01",
+      "speaker": "UPPER",
+      "tags": [
+        "shouting",
+        "furious"
+      ],
+      "text": "That's my plate! Give it back!",
+      "beat": 0,
+      "kind": "dialog",
+      "file": "out/audio/column-p2/01-upper.mp3",
+      "attempts": [
+        {
+          "attempt": 1,
+          "seed": null,
+          "stt_model": "scribe_v2",
+          "heard": "That's my plate! Give it back",
+          "issues": []
+        }
+      ],
+      "ok": true
+    },
+    {
+      "n": 2,
+      "id": "02",
+      "speaker": "ABEL",
+      "tags": [
+        "dry",
+        "amused",
+        "rough"
+      ],
+      "text": "They throw what they don't eat.",
+      "beat": 0,
+      "kind": "dialog",
+      "file": "out/audio/column-p2/02-abel.mp3",
+      "attempts": [
+        {
+          "attempt": 1,
+          "seed": null,
+          "stt_model": "scribe_v2",
+          "heard": "They throw what they don't eat",
+          "issues": []
+        }
+      ],
+      "ok": true
+    },
+    {
+      "n": 3,
+      "id": "03",
+      "speaker": "ME",
+      "tags": [
+        "whispers",
+        "alarmed"
+      ],
+      "text": "Someone's down there.",
+      "beat": 0,
+      "kind": "dialog",
+      "file": "out/audio/column-p2/03-me.mp3",
+      "attempts": [
+        {
+          "attempt": 1,
+          "seed": null,
+          "stt_model": "scribe_v2",
+          "heard": "Someone's down there",
+          "issues": []
+        }
+      ],
+      "ok": true
+    },
+    {
+      "n": 4,
+      "id": "04",
+      "speaker": "ABEL",
+      "tags": [
+        "low",
+        "urgent",
+        "rough"
+      ],
+      "text": "Don't. Light makes friends you don't want.",
+      "beat": 0,
+      "kind": "dialog",
+      "file": "out/audio/column-p2/04-abel.mp3",
+      "attempts": [
+        {
+          "attempt": 1,
+          "seed": null,
+          "stt_model": "scribe_v2",
+          "heard": "Don't. Light makes friends you don't want",
+          "issues": []
+        }
+      ],
+      "ok": true
+    },
+    {
+      "n": 5,
+      "id": "05",
+      "speaker": "ME",
+      "tags": [
+        "shouting",
+        "angry",
+        "out of breath"
+      ],
+      "text": "Get off me!",
+      "beat": 0,
+      "kind": "dialog",
+      "file": "out/audio/column-p2/05-me.mp3",
+      "attempts": [
+        {
+          "attempt": 1,
+          "seed": null,
+          "stt_model": "scribe_v2",
+          "heard": "Get off me!",
+          "issues": []
+        }
+      ],
+      "ok": true
+    },
+    {
+      "n": 6,
+      "id": "06",
+      "speaker": "ABEL",
+      "tags": [
+        "low",
+        "serious",
+        "rough"
+      ],
+      "text": "Three rules. Eat fast. Keep nothing. Don't look down.",
+      "beat": 0,
+      "kind": "dialog",
+      "file": "out/audio/column-p2/06-abel.mp3",
+      "attempts": [
+        {
+          "attempt": 1,
+          "seed": null,
+          "stt_model": "scribe_v2",
+          "heard": "Three rules. Eat fast. Keep nothing. Don't look down",
+          "issues": []
+        }
+      ],
+      "ok": true
+    },
+    {
+      "n": 7,
+      "id": "07",
+      "speaker": "ABEL",
+      "tags": [
+        "rising",
+        "alert",
+        "rough"
+      ],
+      "text": "Here it comes. Ninety seconds.",
+      "beat": 0,
+      "kind": "dialog",
+      "file": "out/audio/column-p2/07-abel.mp3",
+      "attempts": [
+        {
+          "attempt": 1,
+          "seed": null,
+          "stt_model": "scribe_v2",
+          "heard": "Here it comes. 90 seconds",
+          "issues": [
+            "falsch: ninety → 90"
+          ]
+        },
+        {
+          "attempt": 2,
+          "seed": 1194,
+          "stt_model": "scribe_v2",
+          "heard": "Here it comes. 90 seconds",
+          "issues": [
+            "falsch: ninety → 90"
+          ]
+        },
+        {
+          "attempt": 3,
+          "seed": 1291,
+          "stt_model": "scribe_v2",
+          "heard": "Here it comes. 90 seconds",
+          "issues": [
+            "falsch: ninety → 90"
+          ]
+        },
+        {
+          "attempt": 4,
+          "seed": 1388,
+          "stt_model": "scribe_v2",
+          "heard": "Here it comes. 90 seconds",
+          "issues": [
+            "falsch: ninety → 90"
+          ]
+        }
+      ],
+      "ok": false
+    }
+  ]
+}

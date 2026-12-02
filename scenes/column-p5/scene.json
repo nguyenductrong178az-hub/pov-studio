@@ -1,0 +1,26 @@
+{
+  "id": "column-p5",
+  "title": "The Column · Phần 5 (H5.01–H5.10) · Đêm đỏ",
+  "language": "en",
+  "accent": "american",
+  "script": [
+    "script.md"
+  ],
+  "voices": {
+    "ME": "3XOBzXhnDY98yeWQ3GdM"
+  },
+  "voices_note": "ME: Brayden (giọng trầm trẻ Mỹ, như Ghost Scarecrow). ABEL: giọng khàn già, chọn bằng tìm thư viện.",
+  "speakers": {
+    "ME": {
+      "figure": "me",
+      "gender": "male",
+      "age": [
+        "young"
+      ],
+      "persona": "TÔI ~25 tuổi, tỉnh dậy trong cột tù",
+      "keywords": [
+        "young"
+      ]
+    }
+  }
+}

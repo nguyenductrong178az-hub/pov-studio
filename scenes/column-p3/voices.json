@@ -1,0 +1,21 @@
+{
+  "scene": "column-p3",
+  "language": "en",
+  "speakers": {
+    "ABEL": {
+      "figure": "abel",
+      "voice_id": "2tTjAGX0n5ajDmazDcWk",
+      "source": "vorgegeben",
+      "name": "Ezekiel Wren – The Voice Beneath the Floorboards",
+      "labels": {
+        "accent": "american",
+        "language": "en",
+        "descriptive": "raspy",
+        "gender": "male",
+        "age": "old",
+        "use_case": "narrative_story"
+      },
+      "persona": "Abel, tù nhân lâu năm, khàn, mệt mỏi, đáng sợ"
+    }
+  }
+}

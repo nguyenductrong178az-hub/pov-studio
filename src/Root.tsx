@@ -19,6 +19,13 @@ import { Mile14DriveRaw, DRIVE_DURATION_S, DRIVE2_DURATION_S } from "./scenes/mi
 import { Mile14LotRaw, LOT_DURATION_S, C08C_DURATION_S, ARRIVE_DURATION_S, C15L_DURATION_S, C17_T, C20_T, C21_END, C22_T, NB, C26_T, PH, C29_T, MU, C36_T, TA, C41_T, RA } from "./scenes/mile14/Lot";
 import { NeuStill, NEU_IDS, NEU_VIEWS } from "./stile2/Neu";
 import { ColumnP1Gouache, ColumnP1Paint3D } from "./scenes/column/Gouache";
+import { ColumnP1Toon } from "./scenes/column/Toon";
+import { ColumnP6Toon, COLP6_DURATION_S } from "./scenes/column/Part6";
+import { ColumnP5Toon, COLP5_DURATION_S } from "./scenes/column/Part5";
+import { ColumnP4Toon, COLP4_DURATION_S } from "./scenes/column/Part4";
+import { ColumnP3Toon, COLP3_DURATION_S } from "./scenes/column/Part3";
+import { ColumnP2Toon, COLP2_DURATION_S } from "./scenes/column/Part2";
+import { PovWalkTest, POV_DUR } from "./scenes/column/PovWalk";
 import { ColumnP1Raw, COL_DURATION_S } from "./scenes/column/Cell";
 import { ScarecrowStopRaw, STOP_DURATION_S, P2_DURATION_S, P3_DURATION_S, P4_DURATION_S, P5_DURATION_S, P6_DURATION_S, P7_DURATION_S, P8_DURATION_S } from "./scenes/scarecrow/Stop";
 import { CarTest } from "./scenes/mile14/CarTest";
@@ -79,6 +86,20 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Column-P1-Paint3D-Probe" component={ColumnP1Paint3D} defaultProps={{ probe: [0.6, 3.2, 5.2, 7.0, 12.0, 14.5, 18.5, 21.5] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P1-Gouache" component={ColumnP1Gouache} durationInFrames={Math.round(COL_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P1-Gouache-Probe" component={ColumnP1Gouache} defaultProps={{ probe: [0.6, 3.2, 5.2, 7.0, 12.0, 14.5, 18.5, 21.5] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P1-Toon" component={ColumnP1Toon} durationInFrames={Math.round(COL_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P1-Toon-Probe" component={ColumnP1Toon} defaultProps={{ probe: [0.6, 3.2, 5.2, 7.0, 12.0, 14.5, 18.5, 21.5] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P2-Toon" component={ColumnP2Toon} durationInFrames={Math.round(COLP2_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P6-Toon" component={ColumnP6Toon} durationInFrames={Math.round(COLP6_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P6-Toon-Probe" component={ColumnP6Toon} defaultProps={{ probe: [15.8, 16.2, 16.6, 17.0, 17.4, 18.6, 19.6, 22.4] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P5-Toon" component={ColumnP5Toon} durationInFrames={Math.round(COLP5_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P5-Toon-Probe" component={ColumnP5Toon} defaultProps={{ probe: [1.2, 3.0, 9.0, 10.0, 11.0, 11.8, 12.6, 18.8] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P4-Toon" component={ColumnP4Toon} durationInFrames={Math.round(COLP4_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P4-Toon-Probe" component={ColumnP4Toon} defaultProps={{ probe: [11.0, 11.6, 12.6, 14.0, 15.4, 16.0, 20.4, 21.5] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P3-Toon" component={ColumnP3Toon} durationInFrames={Math.round(COLP3_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P3-Toon-Probe" component={ColumnP3Toon} defaultProps={{ probe: [3.3, 9.8, 13.9, 15.5, 17.0, 20.9, 21.7, 22.6] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Column-P2-Toon-Probe" component={ColumnP2Toon} defaultProps={{ probe: [5.4, 5.8, 6.0, 6.2, 6.5, 6.9, 7.4, 7.8] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="POV-Walk-Test" component={PovWalkTest} durationInFrames={Math.round(POV_DUR * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="POV-Walk-Probe" component={PovWalkTest} defaultProps={{ probe: [0.5, 2.3, 3.4, 4.2, 5.3, 6.6, 7.6, 9.3] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P1-Raw" component={ColumnP1Raw} durationInFrames={Math.round(COL_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Column-P1-Probe" component={ColumnP1Raw} defaultProps={{ probe: [0.6, 3.2, 5.2, 7.0, 12.0, 14.5, 18.5, 21.5] }} durationInFrames={32} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Scarecrow-P1-Raw" component={ScarecrowStopRaw} durationInFrames={Math.round(STOP_DURATION_S * FPS)} fps={FPS} width={WIDTH} height={HEIGHT} />

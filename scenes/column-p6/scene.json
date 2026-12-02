@@ -1,0 +1,41 @@
+{
+  "id": "column-p6",
+  "title": "The Column · Phần 6 (H6.01–H6.10) · Hai mảnh giấy",
+  "language": "en",
+  "accent": "american",
+  "script": [
+    "script.md"
+  ],
+  "voices": {
+    "ABEL": "2tTjAGX0n5ajDmazDcWk"
+  },
+  "voices_note": "ME: Brayden (giọng trầm trẻ Mỹ, như Ghost Scarecrow). ABEL: giọng khàn già, chọn bằng tìm thư viện.",
+  "speakers": {
+    "ABEL": {
+      "figure": "abel",
+      "gender": "male",
+      "age": [
+        "old"
+      ],
+      "persona": "Abel, tù nhân lâu năm, khàn, mệt mỏi, đáng sợ",
+      "keywords": [
+        "raspy",
+        "gravelly",
+        "rough",
+        "old"
+      ]
+    },
+    "UPPER": {
+      "figure": "upper",
+      "gender": "male",
+      "age": [
+        "middle_aged"
+      ],
+      "persona": "tù nhân tầng 47, giận dữ vì mất đĩa ăn",
+      "keywords": [
+        "angry",
+        "rough"
+      ]
+    }
+  }
+}
